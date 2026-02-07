@@ -1,0 +1,4542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Patterns - Complete Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 0;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        nav {
+            background: #2c3e50;
+            padding: 15px;
+            position: -webkit-sticky;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+            font-weight: 500;
+            display: block;
+            font-size: 0.95em;
+        }
+
+        nav a:hover {
+            background: #34495e;
+        }
+
+        nav a.active {
+            background: #667eea;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .pattern {
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+            overflow: hidden;
+        }
+
+        .pattern-header {
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            transition: background 0.3s;
+        }
+
+        .pattern-header:hover {
+            background: #e9ecef;
+        }
+
+        .pattern-header h3 {
+            color: #2c3e50;
+            font-size: 1.3em;
+            margin: 0;
+            flex: 1;
+        }
+
+        .pattern-toggle {
+            font-size: 1.3em;
+            color: #667eea;
+            transition: transform 0.3s;
+            font-weight: bold;
+            margin-left: 10px;
+            flex-shrink: 0;
+        }
+
+        .pattern.active .pattern-toggle {
+            transform: rotate(180deg);
+        }
+
+        .pattern-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            padding: 0 20px;
+        }
+
+        .pattern.active .pattern-content {
+            max-height: 10000px;
+            transition: max-height 0.6s ease-in;
+            padding: 0 20px 20px 20px;
+        }
+
+        .pattern-type {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.75em;
+            margin-top: 5px;
+        }
+
+        .description {
+            margin: 15px 0;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .use-case {
+            background: #fff3cd;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .use-case strong {
+            color: #856404;
+        }
+
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .diagram {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 15px 0;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .diagram-box {
+            display: inline-block;
+            padding: 15px 25px;
+            margin: 10px;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .arrow {
+            display: inline-block;
+            margin: 0 10px;
+            font-size: 1.5em;
+            color: #667eea;
+        }
+
+        .pros-cons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 15px 0;
+        }
+
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .pros {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .cons {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .pros h4, .cons h4 {
+            margin-bottom: 10px;
+        }
+
+        ul {
+            margin-left: 20px;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .expand-collapse-buttons {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 5px;
+        }
+
+        .expand-collapse-buttons button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 5px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .expand-collapse-buttons button:hover {
+            background: #5568d3;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+            }
+
+            .container {
+                border-radius: 0;
+                margin: 0;
+            }
+
+            header {
+                padding: 30px 15px;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            header p {
+                font-size: 1em;
+            }
+
+            nav {
+                padding: 10px;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 8px;
+                align-items: stretch;
+            }
+
+            nav a {
+                padding: 12px 15px;
+                text-align: center;
+                font-size: 0.9em;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .section {
+                margin-bottom: 40px;
+            }
+
+            .section-title {
+                font-size: 1.5em;
+                padding-bottom: 8px;
+            }
+
+            .pattern-header {
+                padding: 12px 15px;
+                flex-wrap: wrap;
+            }
+
+            .pattern-header h3 {
+                font-size: 1.1em;
+                margin-right: 10px;
+            }
+
+            .pattern-toggle {
+                font-size: 1.2em;
+            }
+
+            .pattern-type {
+                font-size: 0.7em;
+                padding: 3px 10px;
+                margin-top: 8px;
+            }
+
+            .pattern-content {
+                padding: 0 15px;
+            }
+
+            .pattern.active .pattern-content {
+                padding: 0 15px 15px 15px;
+            }
+
+            .description {
+                font-size: 0.95em;
+            }
+
+            .use-case {
+                padding: 10px 12px;
+                font-size: 0.9em;
+            }
+
+            .pros-cons {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .pros, .cons {
+                padding: 12px;
+            }
+
+            pre {
+                padding: 12px;
+                font-size: 0.75em;
+                margin: 10px 0;
+            }
+
+            code {
+                font-size: 0.85em;
+            }
+
+            .diagram {
+                padding: 15px;
+            }
+
+            .diagram-box {
+                padding: 12px 18px;
+                margin: 8px;
+                font-size: 0.9em;
+            }
+
+            .arrow {
+                font-size: 1.2em;
+                margin: 0 5px;
+            }
+
+            .expand-collapse-buttons {
+                padding: 12px;
+                margin: 15px 0;
+            }
+
+            .expand-collapse-buttons button {
+                display: block;
+                width: 100%;
+                margin: 8px 0;
+                padding: 12px 20px;
+                font-size: 0.95em;
+            }
+
+            ul {
+                margin-left: 15px;
+                font-size: 0.95em;
+            }
+
+            footer {
+                padding: 20px 15px;
+                font-size: 0.9em;
+            }
+        }
+
+        /* Extra small devices */
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.5em;
+            }
+
+            header p {
+                font-size: 0.9em;
+            }
+
+            .section-title {
+                font-size: 1.3em;
+            }
+
+            .pattern-header h3 {
+                font-size: 1em;
+            }
+
+            pre {
+                font-size: 0.7em;
+                padding: 10px;
+            }
+
+            .diagram-box {
+                padding: 10px 15px;
+                font-size: 0.85em;
+            }
+        }
+
+        /* Tablet landscape */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container {
+                max-width: 95%;
+                margin: 0 auto;
+            }
+
+            .content {
+                padding: 30px;
+            }
+
+            header h1 {
+                font-size: 2.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Design Patterns Guide</h1>
+            <p>Complete reference with code examples and illustrations</p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="#creational">Creational</a></li>
+                <li><a href="#structural">Structural</a></li>
+                <li><a href="#behavioral">Behavioral</a></li>
+                <li><a href="#architectural">Architectural</a></li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            <!-- CREATIONAL PATTERNS -->
+            <section id="creational" class="section">
+                <h2 class="section-title">🏗️ Creational Patterns</h2>
+                <p class="description">These patterns deal with object creation mechanisms, trying to create objects in a manner suitable to the situation.</p>
+
+                <div class="expand-collapse-buttons">
+                    <button onclick="expandAll('creational')">Expand All</button>
+                    <button onclick="collapseAll('creational')">Collapse All</button>
+                </div>
+
+                <!-- Singleton -->
+                <div class="pattern" data-section="creational">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>1. Singleton Pattern</h3>
+                            <span class="pattern-type">Creational</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Ensures a class has only one instance and provides a global point of access to it.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Database connections, Configuration managers, Logging, Thread pools
+                    </div>
+
+                    <div class="diagram">
+                        <div class="diagram-box">Singleton Instance</div>
+                        <p style="margin-top: 10px; color: #666;">↓ Only one instance exists</p>
+                        <div class="diagram-box">Global Access Point</div>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To ensure only one instance exists throughout the application lifecycle, preventing resource wastage and maintaining consistency.</p>
+                        <p><strong>Where Used?</strong> Logger classes, Database connection pools, Configuration managers, Cache managers, Driver objects.</p>
+                        <p><strong>Best Place to Use:</strong> When exactly one object is needed to coordinate actions across the system.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Use double-checked locking for thread safety</li>
+                            <li>Consider using enum for simplest implementation</li>
+                            <li>Make constructor private to prevent instantiation</li>
+                            <li>Avoid using Singleton when dependency injection is better</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Thread-Safe Singleton (Double-Checked Locking)
+public class DatabaseConnection {
+    private static volatile DatabaseConnection instance;
+    private Connection connection;
+    
+    private DatabaseConnection() {
+        // Initialize database connection
+        connection = createConnection();
+    }
+    
+    public static DatabaseConnection getInstance() {
+        if (instance == null) {
+            synchronized (DatabaseConnection.class) {
+                if (instance == null) {
+                    instance = new DatabaseConnection();
+                }
+            }
+        }
+        return instance;
+    }
+    
+    public Connection getConnection() {
+        return connection;
+    }
+}
+
+// Enum Singleton (Best approach - Thread-safe by default)
+public enum Logger {
+    INSTANCE;
+    
+    public void log(String message) {
+        System.out.println(LocalDateTime.now() + ": " + message);
+    }
+}
+
+// Usage
+DatabaseConnection db = DatabaseConnection.getInstance();
+Logger.INSTANCE.log("Application started");</code></pre>
+
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✅ Pros</h4>
+                            <ul>
+                                <li>Controlled access to single instance</li>
+                                <li>Reduced memory footprint</li>
+                                <li>Global access point</li>
+                                <li>Lazy initialization possible</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>❌ Cons</h4>
+                            <ul>
+                                <li>Difficult to unit test</li>
+                                <li>Violates Single Responsibility Principle</li>
+                                <li>Can hide dependencies</li>
+                                <li>Issues in multi-threaded environments if not handled</li>
+                            </ul>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <!-- Factory -->
+                <div class="pattern" data-section="creational">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>2. Factory Pattern</h3>
+                            <span class="pattern-type">Creational</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Provides an interface for creating objects without specifying their exact classes.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Payment processing (PayPal, Stripe, Credit Card), Document creators, UI frameworks
+                    </div>
+
+                    <div class="diagram">
+                        <div class="diagram-box">Factory</div>
+                        <p style="margin: 10px 0;">↓ Creates</p>
+                        <div class="diagram-box">Product A</div>
+                        <div class="diagram-box">Product B</div>
+                        <div class="diagram-box">Product C</div>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To delegate object creation logic, making code more flexible and easier to extend without modifying existing code.</p>
+                        <p><strong>Where Used?</strong> JDBC connections, Spring Framework (BeanFactory), Payment gateways, Notification systems.</p>
+                        <p><strong>Best Place to Use:</strong> When you don't know beforehand the exact types and dependencies of objects your code should work with.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Use when creation logic is complex</li>
+                            <li>Follow Open/Closed Principle - open for extension, closed for modification</li>
+                            <li>Return interface types, not concrete classes</li>
+                            <li>Consider using Abstract Factory for families of related objects</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Payment Factory Example
+interface Payment {
+    void processPayment(double amount);
+}
+
+class PayPalPayment implements Payment {
+    @Override
+    public void processPayment(double amount) {
+        System.out.println("Processing PayPal payment: $" + amount);
+    }
+}
+
+class StripePayment implements Payment {
+    @Override
+    public void processPayment(double amount) {
+        System.out.println("Processing Stripe payment: $" + amount);
+    }
+}
+
+class CreditCardPayment implements Payment {
+    @Override
+    public void processPayment(double amount) {
+        System.out.println("Processing Credit Card payment: $" + amount);
+    }
+}
+
+class PaymentFactory {
+    public static Payment createPayment(String type) {
+        switch (type.toLowerCase()) {
+            case "paypal":
+                return new PayPalPayment();
+            case "stripe":
+                return new StripePayment();
+            case "creditcard":
+                return new CreditCardPayment();
+            default:
+                throw new IllegalArgumentException("Unknown payment type: " + type);
+        }
+    }
+}
+
+// Usage
+Payment payment = PaymentFactory.createPayment("paypal");
+payment.processPayment(100.0);</code></pre>
+                    </div>
+                </div>
+
+                <!-- Builder -->
+                <div class="pattern" data-section="creational">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>3. Builder Pattern</h3>
+                            <span class="pattern-type">Creational</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Constructs complex objects step by step, allowing different representations using the same construction process.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Building complex objects (House, Pizza, Computer configuration), SQL Query builders, HTTP request builders
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To avoid telescoping constructors (constructors with many parameters) and create immutable objects with clear, readable code.</p>
+                        <p><strong>Where Used?</strong> StringBuilder/StringBuffer, Lombok @Builder, OkHttp Request Builder, SQL Query builders.</p>
+                        <p><strong>Best Place to Use:</strong> When an object has many optional parameters or complex construction logic.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Use method chaining for fluent API</li>
+                            <li>Make the Builder a static inner class</li>
+                            <li>Validate object state in build() method</li>
+                            <li>Make the product class immutable (final fields)</li>
+                            <li>Use Lombok @Builder annotation to reduce boilerplate</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Computer Builder Example
+public class Computer {
+    // Required parameters
+    private final String CPU;
+    private final String RAM;
+    
+    // Optional parameters
+    private final String storage;
+    private final String graphicsCard;
+    private final boolean isWiFiEnabled;
+    private final boolean isBluetoothEnabled;
+    
+    private Computer(Builder builder) {
+        this.CPU = builder.CPU;
+        this.RAM = builder.RAM;
+        this.storage = builder.storage;
+        this.graphicsCard = builder.graphicsCard;
+        this.isWiFiEnabled = builder.isWiFiEnabled;
+        this.isBluetoothEnabled = builder.isBluetoothEnabled;
+    }
+    
+    public static class Builder {
+        // Required parameters
+        private final String CPU;
+        private final String RAM;
+        
+        // Optional parameters - initialized to default values
+        private String storage = "256GB SSD";
+        private String graphicsCard = "Integrated";
+        private boolean isWiFiEnabled = false;
+        private boolean isBluetoothEnabled = false;
+        
+        public Builder(String CPU, String RAM) {
+            this.CPU = CPU;
+            this.RAM = RAM;
+        }
+        
+        public Builder setStorage(String storage) {
+            this.storage = storage;
+            return this;
+        }
+        
+        public Builder setGraphicsCard(String graphicsCard) {
+            this.graphicsCard = graphicsCard;
+            return this;
+        }
+        
+        public Builder setWiFiEnabled(boolean isWiFiEnabled) {
+            this.isWiFiEnabled = isWiFiEnabled;
+            return this;
+        }
+        
+        public Builder setBluetoothEnabled(boolean isBluetoothEnabled) {
+            this.isBluetoothEnabled = isBluetoothEnabled;
+            return this;
+        }
+        
+        public Computer build() {
+            // Add validation logic here
+            if (CPU == null || RAM == null) {
+                throw new IllegalStateException("CPU and RAM are required");
+            }
+            return new Computer(this);
+        }
+    }
+    
+    @Override
+    public String toString() {
+        return "Computer [CPU=" + CPU + ", RAM=" + RAM + 
+               ", Storage=" + storage + ", GPU=" + graphicsCard + "]";
+    }
+}
+
+// Usage - Fluent API
+Computer gamingPC = new Computer.Builder("Intel i9", "32GB")
+        .setStorage("1TB SSD")
+        .setGraphicsCard("RTX 4090")
+        .setWiFiEnabled(true)
+        .setBluetoothEnabled(true)
+        .build();
+
+Computer officePC = new Computer.Builder("Intel i5", "16GB")
+        .setStorage("512GB SSD")
+        .build();</code></pre>
+                    </div>
+                </div>
+
+                <!-- Prototype -->
+                <div class="pattern" data-section="creational">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>4. Prototype Pattern</h3>
+                            <span class="pattern-type">Creational</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Creates new objects by copying existing objects (prototypes) instead of creating them from scratch.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Cloning game characters, Document templates, Database record copying
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To avoid expensive object creation operations by cloning existing objects. Useful when object creation is costly.</p>
+                        <p><strong>Where Used?</strong> Object.clone() in Java, Caching systems, Game development (character cloning), Document editing software.</p>
+                        <p><strong>Best Place to Use:</strong> When object creation is expensive (DB calls, network requests) and objects are similar with minor differences.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Implement Cloneable interface and override clone()</li>
+                            <li>Be careful with shallow vs deep cloning</li>
+                            <li>Consider using copy constructors as alternative</li>
+                            <li>Handle CloneNotSupportedException properly</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Prototype Pattern with Cloneable
+abstract class Shape implements Cloneable {
+    private String id;
+    protected String type;
+    
+    public String getId() {
+        return id;
+    }
+    
+    public void setId(String id) {
+        this.id = id;
+    }
+    
+    public String getType() {
+        return type;
+    }
+    
+    abstract void draw();
+    
+    @Override
+    public Object clone() {
+        Object clone = null;
+        try {
+            clone = super.clone();
+        } catch (CloneNotSupportedException e) {
+            e.printStackTrace();
+        }
+        return clone;
+    }
+}
+
+class Rectangle extends Shape {
+    public Rectangle() {
+        type = "Rectangle";
+    }
+    
+    @Override
+    void draw() {
+        System.out.println("Drawing Rectangle");
+    }
+}
+
+class Circle extends Shape {
+    public Circle() {
+        type = "Circle";
+    }
+    
+    @Override
+    void draw() {
+        System.out.println("Drawing Circle");
+    }
+}
+
+// Cache to store prototypes
+class ShapeCache {
+    private static Map<String, Shape> shapeMap = new HashMap<>();
+    
+    public static Shape getShape(String shapeId) {
+        Shape cachedShape = shapeMap.get(shapeId);
+        return (Shape) cachedShape.clone();
+    }
+    
+    public static void loadCache() {
+        Circle circle = new Circle();
+        circle.setId("1");
+        shapeMap.put(circle.getId(), circle);
+        
+        Rectangle rectangle = new Rectangle();
+        rectangle.setId("2");
+        shapeMap.put(rectangle.getId(), rectangle);
+    }
+}
+
+// Usage
+ShapeCache.loadCache();
+Shape clonedCircle = ShapeCache.getShape("1");
+clonedCircle.draw(); // Drawing Circle
+
+// Deep Copy Example
+class Employee implements Cloneable {
+    private String name;
+    private Address address; // Mutable object
+    
+    public Employee(String name, Address address) {
+        this.name = name;
+        this.address = address;
+    }
+    
+    // Deep clone
+    @Override
+    protected Object clone() throws CloneNotSupportedException {
+        Employee cloned = (Employee) super.clone();
+        cloned.address = (Address) address.clone(); // Clone nested object
+        return cloned;
+    }
+}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STRUCTURAL PATTERNS -->
+            <section id="structural" class="section">
+                <h2 class="section-title">🔧 Structural Patterns</h2>
+                <p class="description">These patterns deal with object composition, creating relationships between objects to form larger structures.</p>
+
+                <div class="expand-collapse-buttons">
+                    <button onclick="expandAll('structural')">Expand All</button>
+                    <button onclick="collapseAll('structural')">Collapse All</button>
+                </div>
+
+                <!-- Adapter -->
+                <div class="pattern" data-section="structural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>1. Adapter Pattern</h3>
+                            <span class="pattern-type">Structural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Allows incompatible interfaces to work together by wrapping an object with an adapter (also called Wrapper pattern).</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Legacy code integration, Third-party library integration, XML to JSON conversion
+                    </div>
+
+                    <div class="diagram">
+                        <div class="diagram-box">Client</div>
+                        <span class="arrow">→</span>
+                        <div class="diagram-box">Adapter</div>
+                        <span class="arrow">→</span>
+                        <div class="diagram-box">Adaptee</div>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To make incompatible interfaces compatible without modifying their source code. Follows Open/Closed Principle.</p>
+                        <p><strong>Where Used?</strong> Java Collections (Arrays.asList()), InputStreamReader (adapts InputStream to Reader), JDBC-ODBC bridge.</p>
+                        <p><strong>Best Place to Use:</strong> When you want to use an existing class but its interface doesn't match what you need.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Use when you cannot modify the existing code</li>
+                            <li>Can use inheritance (class adapter) or composition (object adapter)</li>
+                            <li>Object adapter is more flexible than class adapter</li>
+                            <li>Don't overuse - adds extra layer of complexity</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Target Interface (what client expects)
+interface MediaPlayer {
+    void play(String audioType, String fileName);
+}
+
+// Adaptee (existing incompatible interface)
+interface AdvancedMediaPlayer {
+    void playVlc(String fileName);
+    void playMp4(String fileName);
+}
+
+class VlcPlayer implements AdvancedMediaPlayer {
+    @Override
+    public void playVlc(String fileName) {
+        System.out.println("Playing VLC file: " + fileName);
+    }
+    
+    @Override
+    public void playMp4(String fileName) {
+        // Do nothing
+    }
+}
+
+class Mp4Player implements AdvancedMediaPlayer {
+    @Override
+    public void playVlc(String fileName) {
+        // Do nothing
+    }
+    
+    @Override
+    public void playMp4(String fileName) {
+        System.out.println("Playing MP4 file: " + fileName);
+    }
+}
+
+// Adapter (makes AdvancedMediaPlayer compatible with MediaPlayer)
+class MediaAdapter implements MediaPlayer {
+    private AdvancedMediaPlayer advancedMediaPlayer;
+    
+    public MediaAdapter(String audioType) {
+        if (audioType.equalsIgnoreCase("vlc")) {
+            advancedMediaPlayer = new VlcPlayer();
+        } else if (audioType.equalsIgnoreCase("mp4")) {
+            advancedMediaPlayer = new Mp4Player();
+        }
+    }
+    
+    @Override
+    public void play(String audioType, String fileName) {
+        if (audioType.equalsIgnoreCase("vlc")) {
+            advancedMediaPlayer.playVlc(fileName);
+        } else if (audioType.equalsIgnoreCase("mp4")) {
+            advancedMediaPlayer.playMp4(fileName);
+        }
+    }
+}
+
+// Client
+class AudioPlayer implements MediaPlayer {
+    private MediaAdapter mediaAdapter;
+    
+    @Override
+    public void play(String audioType, String fileName) {
+        if (audioType.equalsIgnoreCase("mp3")) {
+            System.out.println("Playing MP3 file: " + fileName);
+        } else if (audioType.equalsIgnoreCase("vlc") || 
+                   audioType.equalsIgnoreCase("mp4")) {
+            mediaAdapter = new MediaAdapter(audioType);
+            mediaAdapter.play(audioType, fileName);
+        } else {
+            System.out.println("Invalid format: " + audioType);
+        }
+    }
+}
+
+// Usage
+AudioPlayer player = new AudioPlayer();
+player.play("mp3", "song.mp3");
+player.play("mp4", "video.mp4");
+player.play("vlc", "movie.vlc");</code></pre>
+                    </div>
+                </div>
+
+                <!-- Decorator -->
+                <div class="pattern" data-section="structural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>2. Decorator Pattern</h3>
+                            <span class="pattern-type">Structural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Adds new functionality to objects dynamically without altering their structure (alternative to subclassing).</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Adding features to UI components, Pizza toppings, Text formatting, Java I/O streams
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To add responsibilities to objects dynamically without affecting other objects, following Single Responsibility and Open/Closed principles.</p>
+                        <p><strong>Where Used?</strong> Java I/O (BufferedReader, FileReader), Collections (synchronizedList, unmodifiableList), Spring (Transaction management).</p>
+                        <p><strong>Best Place to Use:</strong> When you need to add functionality to objects without modifying their code or when subclassing would create too many classes.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Component and Decorator should have same interface</li>
+                            <li>Use composition over inheritance</li>
+                            <li>Keep decorators lightweight and focused</li>
+                            <li>Can stack multiple decorators</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Component Interface
+interface Coffee {
+    String getDescription();
+    double getCost();
+}
+
+// Concrete Component
+class SimpleCoffee implements Coffee {
+    @Override
+    public String getDescription() {
+        return "Simple Coffee";
+    }
+    
+    @Override
+    public double getCost() {
+        return 5.0;
+    }
+}
+
+// Abstract Decorator
+abstract class CoffeeDecorator implements Coffee {
+    protected Coffee decoratedCoffee;
+    
+    public CoffeeDecorator(Coffee coffee) {
+        this.decoratedCoffee = coffee;
+    }
+    
+    @Override
+    public String getDescription() {
+        return decoratedCoffee.getDescription();
+    }
+    
+    @Override
+    public double getCost() {
+        return decoratedCoffee.getCost();
+    }
+}
+
+// Concrete Decorators
+class MilkDecorator extends CoffeeDecorator {
+    public MilkDecorator(Coffee coffee) {
+        super(coffee);
+    }
+    
+    @Override
+    public String getDescription() {
+        return decoratedCoffee.getDescription() + ", Milk";
+    }
+    
+    @Override
+    public double getCost() {
+        return decoratedCoffee.getCost() + 2.0;
+    }
+}
+
+class SugarDecorator extends CoffeeDecorator {
+    public SugarDecorator(Coffee coffee) {
+        super(coffee);
+    }
+    
+    @Override
+    public String getDescription() {
+        return decoratedCoffee.getDescription() + ", Sugar";
+    }
+    
+    @Override
+    public double getCost() {
+        return decoratedCoffee.getCost() + 1.0;
+    }
+}
+
+class WhipCreamDecorator extends CoffeeDecorator {
+    public WhipCreamDecorator(Coffee coffee) {
+        super(coffee);
+    }
+    
+    @Override
+    public String getDescription() {
+        return decoratedCoffee.getDescription() + ", Whip Cream";
+    }
+    
+    @Override
+    public double getCost() {
+        return decoratedCoffee.getCost() + 3.0;
+    }
+}
+
+// Usage - Stacking decorators
+Coffee coffee = new SimpleCoffee();
+System.out.println(coffee.getDescription() + " $" + coffee.getCost());
+
+coffee = new MilkDecorator(coffee);
+coffee = new SugarDecorator(coffee);
+coffee = new WhipCreamDecorator(coffee);
+
+System.out.println(coffee.getDescription() + " $" + coffee.getCost());
+// Output: Simple Coffee, Milk, Sugar, Whip Cream $11.0</code></pre>
+                    </div>
+                </div>
+
+                <!-- Facade -->
+                <div class="pattern" data-section="structural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>3. Facade Pattern</h3>
+                            <span class="pattern-type">Structural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Provides a simplified interface to a complex subsystem of classes, libraries, or frameworks.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Simplifying complex APIs, Home theater systems, Database access layers, SLF4J (logging facade)
+                    </div>
+
+                    <div class="diagram">
+                        <div class="diagram-box">Facade</div>
+                        <p style="margin: 10px 0;">↓ Simplifies</p>
+                        <div class="diagram-box">Subsystem A</div>
+                        <div class="diagram-box">Subsystem B</div>
+                        <div class="diagram-box">Subsystem C</div>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To hide complexity of a system and provide a simple interface. Makes the subsystem easier to use and reduces dependencies.</p>
+                        <p><strong>Where Used?</strong> JDBC (java.sql package), SLF4J logging, Spring Framework (@Transactional), REST API wrappers.</p>
+                        <p><strong>Best Place to Use:</strong> When you need to provide a simple interface to a complex system or want to decouple clients from subsystem components.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Facade doesn't prevent access to subsystem if needed</li>
+                            <li>Keep facade methods focused and simple</li>
+                            <li>Don't add business logic in facade</li>
+                            <li>Use for legacy code integration</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Complex subsystem classes
+class CPU {
+    public void freeze() {
+        System.out.println("CPU: Freezing processor");
+    }
+    
+    public void jump(String position) {
+        System.out.println("CPU: Jumping to " + position);
+    }
+    
+    public void execute() {
+        System.out.println("CPU: Executing instructions");
+    }
+}
+
+class Memory {
+    public void load(String position, String data) {
+        System.out.println("Memory: Loading " + data + " from " + position);
+    }
+}
+
+class HardDrive {
+    public String read(String lba, int size) {
+        System.out.println("HardDrive: Reading " + size + " bytes from " + lba);
+        return "Boot sector data";
+    }
+}
+
+// Facade - Simplified interface
+class ComputerFacade {
+    private CPU cpu;
+    private Memory memory;
+    private HardDrive hardDrive;
+    
+    private static final String BOOT_ADDRESS = "0x00";
+    private static final String BOOT_SECTOR = "0x7C00";
+    private static final int SECTOR_SIZE = 512;
+    
+    public ComputerFacade() {
+        this.cpu = new CPU();
+        this.memory = new Memory();
+        this.hardDrive = new HardDrive();
+    }
+    
+    // Simple method that hides complex startup process
+    public void start() {
+        System.out.println("=== Starting Computer ===");
+        cpu.freeze();
+        memory.load(BOOT_ADDRESS, 
+                   hardDrive.read(BOOT_SECTOR, SECTOR_SIZE));
+        cpu.jump(BOOT_ADDRESS);
+        cpu.execute();
+        System.out.println("=== Computer Started ===");
+    }
+}
+
+// Client code - Much simpler!
+public class Client {
+    public static void main(String[] args) {
+        ComputerFacade computer = new ComputerFacade();
+        computer.start(); // One simple method call
+    }
+}
+
+// E-Commerce Facade Example
+class InventoryService {
+    public boolean checkStock(String productId) {
+        return true;
+    }
+}
+
+class PaymentService {
+    public boolean processPayment(String paymentInfo) {
+        return true;
+    }
+}
+
+class ShippingService {
+    public void shipProduct(String address) {
+        System.out.println("Shipping to: " + address);
+    }
+}
+
+class OrderFacade {
+    private InventoryService inventory;
+    private PaymentService payment;
+    private ShippingService shipping;
+    
+    public OrderFacade() {
+        this.inventory = new InventoryService();
+        this.payment = new PaymentService();
+        this.shipping = new ShippingService();
+    }
+    
+    public boolean placeOrder(String productId, String paymentInfo, String address) {
+        if (!inventory.checkStock(productId)) {
+            return false;
+        }
+        
+        if (!payment.processPayment(paymentInfo)) {
+            return false;
+        }
+        
+        shipping.shipProduct(address);
+        return true;
+    }
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Proxy -->
+                <div class="pattern" data-section="structural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>4. Proxy Pattern</h3>
+                            <span class="pattern-type">Structural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Provides a placeholder/surrogate for another object to control access to it. Acts as an intermediary.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Lazy loading, Access control, Caching, Logging, Remote proxies (RMI), Virtual proxies
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To control access to an object, add security, or delay expensive operations until needed (lazy loading).</p>
+                        <p><strong>Where Used?</strong> Hibernate lazy loading, Spring AOP, Java Dynamic Proxies, RMI (Remote Method Invocation).</p>
+                        <p><strong>Best Place to Use:</strong> Protection proxy (access control), Virtual proxy (lazy initialization), Remote proxy (different address space).</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Proxy and RealSubject should implement same interface</li>
+                            <li>Use for lazy loading of heavy objects</li>
+                            <li>Can add caching, logging, security checks</li>
+                            <li>Types: Virtual, Protection, Remote, Smart Reference</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Subject Interface
+interface Image {
+    void display();
+}
+
+// Real Subject (expensive to create)
+class RealImage implements Image {
+    private String filename;
+    
+    public RealImage(String filename) {
+        this.filename = filename;
+        loadFromDisk();
+    }
+    
+    private void loadFromDisk() {
+        System.out.println("Loading image from disk: " + filename);
+        // Simulate expensive operation
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    @Override
+    public void display() {
+        System.out.println("Displaying: " + filename);
+    }
+}
+
+// Proxy (controls access to RealImage)
+class ProxyImage implements Image {
+    private String filename;
+    private RealImage realImage;
+    
+    public ProxyImage(String filename) {
+        this.filename = filename;
+    }
+    
+    @Override
+    public void display() {
+        // Lazy initialization
+        if (realImage == null) {
+            realImage = new RealImage(filename);
+        }
+        realImage.display();
+    }
+}
+
+// Usage
+Image image1 = new ProxyImage("photo1.jpg");
+Image image2 = new ProxyImage("photo2.jpg");
+
+// Image not loaded yet
+System.out.println("Images created, but not loaded\n");
+
+// Image loaded on first display
+image1.display(); // Loads from disk, then displays
+System.out.println();
+
+// Image already loaded
+image1.display(); // Just displays (no loading)
+System.out.println();
+
+image2.display(); // Loads from disk, then displays
+
+// Protection Proxy Example
+interface Internet {
+    void connectTo(String serverHost);
+}
+
+class RealInternet implements Internet {
+    @Override
+    public void connectTo(String serverHost) {
+        System.out.println("Connecting to " + serverHost);
+    }
+}
+
+class ProxyInternet implements Internet {
+    private RealInternet internet = new RealInternet();
+    private static List<String> bannedSites = Arrays.asList(
+        "blocked.com", "restricted.com"
+    );
+    
+    @Override
+    public void connectTo(String serverHost) {
+        if (bannedSites.contains(serverHost.toLowerCase())) {
+            System.out.println("Access Denied: " + serverHost + " is blocked!");
+        } else {
+            internet.connectTo(serverHost);
+        }
+    }
+}
+
+// Usage
+Internet internet = new ProxyInternet();
+internet.connectTo("google.com");      // Allowed
+internet.connectTo("blocked.com");     // Access Denied</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BEHAVIORAL PATTERNS -->
+            <section id="behavioral" class="section">
+                <h2 class="section-title">🎭 Behavioral Patterns</h2>
+                <p class="description">These patterns focus on communication between objects, defining how they interact and distribute responsibility.</p>
+
+                <div class="expand-collapse-buttons">
+                    <button onclick="expandAll('behavioral')">Expand All</button>
+                    <button onclick="collapseAll('behavioral')">Collapse All</button>
+                </div>
+
+                <!-- Observer -->
+                <div class="pattern" data-section="behavioral">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>1. Observer Pattern</h3>
+                            <span class="pattern-type">Behavioral</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Defines a one-to-many dependency between objects so that when one object changes state, all dependents are notified automatically.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Event handling systems, Pub/Sub systems, MVC architecture, Newsletter subscriptions, Stock market updates
+                    </div>
+
+                    <div class="diagram">
+                        <div class="diagram-box">Subject</div>
+                        <p style="margin: 10px 0;">↓ Notifies</p>
+                        <div class="diagram-box">Observer 1</div>
+                        <div class="diagram-box">Observer 2</div>
+                        <div class="diagram-box">Observer 3</div>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To establish loose coupling between objects. Subject doesn't need to know concrete observers, only that they implement Observer interface.</p>
+                        <p><strong>Where Used?</strong> Java Event Listeners, JavaBeans PropertyChangeListener, JMS (Java Message Service), Spring ApplicationEvent.</p>
+                        <p><strong>Best Place to Use:</strong> When changes to one object require changing others, and you don't know how many objects need to be changed.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Use java.util.Observable and Observer (deprecated) or implement custom</li>
+                            <li>Avoid memory leaks - remove observers when not needed</li>
+                            <li>Consider using weak references for observers</li>
+                            <li>Can notify asynchronously for better performance</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Observer Interface
+interface Observer {
+    void update(String message);
+}
+
+// Subject Interface
+interface Subject {
+    void attach(Observer observer);
+    void detach(Observer observer);
+    void notifyObservers();
+}
+
+// Concrete Subject
+class NewsAgency implements Subject {
+    private List<Observer> observers = new ArrayList<>();
+    private String news;
+    
+    public void setNews(String news) {
+        this.news = news;
+        notifyObservers();
+    }
+    
+    @Override
+    public void attach(Observer observer) {
+        observers.add(observer);
+    }
+    
+    @Override
+    public void detach(Observer observer) {
+        observers.remove(observer);
+    }
+    
+    @Override
+    public void notifyObservers() {
+        for (Observer observer : observers) {
+            observer.update(news);
+        }
+    }
+}
+
+// Concrete Observers
+class EmailSubscriber implements Observer {
+    private String email;
+    
+    public EmailSubscriber(String email) {
+        this.email = email;
+    }
+    
+    @Override
+    public void update(String message) {
+        System.out.println("Email sent to " + email + ": " + message);
+    }
+}
+
+class SMSSubscriber implements Observer {
+    private String phoneNumber;
+    
+    public SMSSubscriber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+    
+    @Override
+    public void update(String message) {
+        System.out.println("SMS sent to " + phoneNumber + ": " + message);
+    }
+}
+
+class PushNotificationSubscriber implements Observer {
+    private String deviceId;
+    
+    public PushNotificationSubscriber(String deviceId) {
+        this.deviceId = deviceId;
+    }
+    
+    @Override
+    public void update(String message) {
+        System.out.println("Push notification to " + deviceId + ": " + message);
+    }
+}
+
+// Usage
+NewsAgency newsAgency = new NewsAgency();
+
+Observer emailSub = new EmailSubscriber("user@email.com");
+Observer smsSub = new SMSSubscriber("+1234567890");
+Observer pushSub = new PushNotificationSubscriber("device123");
+
+newsAgency.attach(emailSub);
+newsAgency.attach(smsSub);
+newsAgency.attach(pushSub);
+
+newsAgency.setNews("Breaking News: Observer Pattern Explained!");
+// All subscribers notified
+
+newsAgency.detach(smsSub);
+newsAgency.setNews("Another update");
+// Only email and push subscribers notified</code></pre>
+                    </div>
+                </div>
+
+                <!-- Strategy -->
+                <div class="pattern" data-section="behavioral">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>2. Strategy Pattern</h3>
+                            <span class="pattern-type">Behavioral</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Defines a family of algorithms, encapsulates each one, and makes them interchangeable at runtime.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Payment methods, Sorting algorithms, Compression algorithms, Validation strategies, Discount calculations
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To select algorithm at runtime, avoiding multiple conditional statements, and making code more maintainable.</p>
+                        <p><strong>Where Used?</strong> Collections.sort() with Comparator, Java Crypto (encryption strategies), Spring Security (authentication strategies).</p>
+                        <p><strong>Best Place to Use:</strong> When you have multiple variants of an algorithm and want to switch between them dynamically.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Use when you have multiple if-else or switch statements</li>
+                            <li>Encapsulate varying behavior in separate classes</li>
+                            <li>Prefer composition over inheritance</li>
+                            <li>Can combine with Factory pattern for strategy creation</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Strategy Interface
+interface PaymentStrategy {
+    void pay(int amount);
+}
+
+// Concrete Strategies
+class CreditCardStrategy implements PaymentStrategy {
+    private String cardNumber;
+    private String cvv;
+    private String expiryDate;
+    
+    public CreditCardStrategy(String cardNumber, String cvv, String expiryDate) {
+        this.cardNumber = cardNumber;
+        this.cvv = cvv;
+        this.expiryDate = expiryDate;
+    }
+    
+    @Override
+    public void pay(int amount) {
+        System.out.println("Paid $" + amount + " using Credit Card: " + 
+                          cardNumber.substring(cardNumber.length() - 4));
+    }
+}
+
+class PayPalStrategy implements PaymentStrategy {
+    private String email;
+    private String password;
+    
+    public PayPalStrategy(String email, String password) {
+        this.email = email;
+        this.password = password;
+    }
+    
+    @Override
+    public void pay(int amount) {
+        System.out.println("Paid $" + amount + " using PayPal: " + email);
+    }
+}
+
+class BitcoinStrategy implements PaymentStrategy {
+    private String walletAddress;
+    
+    public BitcoinStrategy(String walletAddress) {
+        this.walletAddress = walletAddress;
+    }
+    
+    @Override
+    public void pay(int amount) {
+        System.out.println("Paid $" + amount + " using Bitcoin wallet: " + 
+                          walletAddress);
+    }
+}
+
+// Context
+class ShoppingCart {
+    private List<Item> items = new ArrayList<>();
+    private PaymentStrategy paymentStrategy;
+    
+    public void addItem(Item item) {
+        items.add(item);
+    }
+    
+    public void setPaymentStrategy(PaymentStrategy strategy) {
+        this.paymentStrategy = strategy;
+    }
+    
+    public int calculateTotal() {
+        return items.stream()
+                   .mapToInt(Item::getPrice)
+                   .sum();
+    }
+    
+    public void checkout() {
+        int total = calculateTotal();
+        paymentStrategy.pay(total);
+        items.clear();
+    }
+}
+
+class Item {
+    private String name;
+    private int price;
+    
+    public Item(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+    
+    public int getPrice() {
+        return price;
+    }
+}
+
+// Usage
+ShoppingCart cart = new ShoppingCart();
+cart.addItem(new Item("Laptop", 1000));
+cart.addItem(new Item("Mouse", 50));
+
+// Pay with Credit Card
+cart.setPaymentStrategy(new CreditCardStrategy(
+    "1234567890123456", "123", "12/25"));
+cart.checkout();
+
+// Pay with PayPal
+cart.addItem(new Item("Keyboard", 100));
+cart.setPaymentStrategy(new PayPalStrategy("user@email.com", "password"));
+cart.checkout();</code></pre>
+                    </div>
+                </div>
+
+                <!-- Command -->
+                <div class="pattern" data-section="behavioral">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>3. Command Pattern</h3>
+                            <span class="pattern-type">Behavioral</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Encapsulates a request as an object, allowing parameterization of clients with queues, requests, and operations.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Undo/Redo functionality, Transaction systems, Task scheduling, GUI buttons, Macro recording
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To decouple sender and receiver of a request. Supports undo/redo, queuing, and logging of requests.</p>
+                        <p><strong>Where Used?</strong> Text editors (undo/redo), Thread pools (Runnable interface), Database transactions, Event sourcing.</p>
+                        <p><strong>Best Place to Use:</strong> When you need to parameterize objects with operations, queue operations, or support undo operations.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Command objects should be immutable</li>
+                            <li>Keep commands focused on single responsibility</li>
+                            <li>Store history for undo/redo functionality</li>
+                            <li>Can be combined with Memento pattern for state restoration</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Command Interface
+interface Command {
+    void execute();
+    void undo();
+}
+
+// Receiver
+class Light {
+    private boolean isOn = false;
+    
+    public void turnOn() {
+        isOn = true;
+        System.out.println("Light is ON");
+    }
+    
+    public void turnOff() {
+        isOn = false;
+        System.out.println("Light is OFF");
+    }
+}
+
+// Concrete Commands
+class LightOnCommand implements Command {
+    private Light light;
+    
+    public LightOnCommand(Light light) {
+        this.light = light;
+    }
+    
+    @Override
+    public void execute() {
+        light.turnOn();
+    }
+    
+    @Override
+    public void undo() {
+        light.turnOff();
+    }
+}
+
+class LightOffCommand implements Command {
+    private Light light;
+    
+    public LightOffCommand(Light light) {
+        this.light = light;
+    }
+    
+    @Override
+    public void execute() {
+        light.turnOff();
+    }
+    
+    @Override
+    public void undo() {
+        light.turnOn();
+    }
+}
+
+// Invoker (Remote Control)
+class RemoteControl {
+    private Command command;
+    private Stack<Command> history = new Stack<>();
+    
+    public void setCommand(Command command) {
+        this.command = command;
+    }
+    
+    public void pressButton() {
+        command.execute();
+        history.push(command);
+    }
+    
+    public void pressUndo() {
+        if (!history.isEmpty()) {
+            Command lastCommand = history.pop();
+            lastCommand.undo();
+        }
+    }
+}
+
+// Usage
+Light light = new Light();
+Command lightOn = new LightOnCommand(light);
+Command lightOff = new LightOffCommand(light);
+
+RemoteControl remote = new RemoteControl();
+
+remote.setCommand(lightOn);
+remote.pressButton();  // Light is ON
+
+remote.setCommand(lightOff);
+remote.pressButton();  // Light is OFF
+
+remote.pressUndo();    // Light is ON (undo last command)
+remote.pressUndo();    // Light is OFF (undo previous command)
+
+// Text Editor Example
+interface TextCommand {
+    void execute();
+    void undo();
+}
+
+class TextEditor {
+    private StringBuilder text = new StringBuilder();
+    
+    public void write(String words) {
+        text.append(words);
+    }
+    
+    public void deleteLast(int length) {
+        int start = text.length() - length;
+        text.delete(start, text.length());
+    }
+    
+    public String getText() {
+        return text.toString();
+    }
+}
+
+class WriteCommand implements TextCommand {
+    private TextEditor editor;
+    private String text;
+    
+    public WriteCommand(TextEditor editor, String text) {
+        this.editor = editor;
+        this.text = text;
+    }
+    
+    @Override
+    public void execute() {
+        editor.write(text);
+    }
+    
+    @Override
+    public void undo() {
+        editor.deleteLast(text.length());
+    }
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Iterator -->
+                <div class="pattern" data-section="behavioral">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>4. Iterator Pattern</h3>
+                            <span class="pattern-type">Behavioral</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Provides a way to access elements of a collection sequentially without exposing its underlying representation.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Collection traversal, Database result sets, File directory traversal, Menu iteration
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To provide a uniform way to traverse different collections without exposing their internal structure.</p>
+                        <p><strong>Where Used?</strong> Java Collections Framework (Iterator, ListIterator), Enhanced for-loop, Database ResultSet, DOM traversal.</p>
+                        <p><strong>Best Place to Use:</strong> When you need to traverse a collection without exposing its internal structure or when you need multiple simultaneous traversals.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Implement java.util.Iterator interface</li>
+                            <li>Use fail-fast or fail-safe iterators based on requirements</li>
+                            <li>Support remove() operation if modification is needed</li>
+                            <li>Consider implementing Iterable interface for enhanced for-loop</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Iterator Interface (similar to java.util.Iterator)
+interface Iterator<T> {
+    boolean hasNext();
+    T next();
+}
+
+// Aggregate Interface
+interface Container<T> {
+    Iterator<T> createIterator();
+}
+
+// Concrete Collection
+class BookCollection implements Container<String> {
+    private List<String> books = new ArrayList<>();
+    
+    public void addBook(String book) {
+        books.add(book);
+    }
+    
+    @Override
+    public Iterator<String> createIterator() {
+        return new BookIterator();
+    }
+    
+    // Inner class - Concrete Iterator
+    private class BookIterator implements Iterator<String> {
+        private int index = 0;
+        
+        @Override
+        public boolean hasNext() {
+            return index < books.size();
+        }
+        
+        @Override
+        public String next() {
+            if (this.hasNext()) {
+                return books.get(index++);
+            }
+            return null;
+        }
+    }
+}
+
+// Usage
+BookCollection books = new BookCollection();
+books.addBook("Design Patterns");
+books.addBook("Clean Code");
+books.addBook("Effective Java");
+
+Iterator<String> iterator = books.createIterator();
+while (iterator.hasNext()) {
+    System.out.println(iterator.next());
+}
+
+// Custom Collection with Iterable
+class NotificationCollection implements Iterable<String> {
+    private String[] notifications;
+    private int size = 0;
+    
+    public NotificationCollection(int capacity) {
+        notifications = new String[capacity];
+    }
+    
+    public void add(String notification) {
+        notifications[size++] = notification;
+    }
+    
+    @Override
+    public java.util.Iterator<String> iterator() {
+        return new java.util.Iterator<String>() {
+            private int index = 0;
+            
+            @Override
+            public boolean hasNext() {
+                return index < size;
+            }
+            
+            @Override
+            public String next() {
+                return notifications[index++];
+            }
+            
+            @Override
+            public void remove() {
+                throw new UnsupportedOperationException();
+            }
+        };
+    }
+}
+
+// Usage with enhanced for-loop
+NotificationCollection notifications = new NotificationCollection(5);
+notifications.add("New message");
+notifications.add("Friend request");
+notifications.add("Update available");
+
+// Can use enhanced for-loop
+for (String notification : notifications) {
+    System.out.println(notification);
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- State -->
+                <div class="pattern" data-section="behavioral">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>5. State Pattern</h3>
+                            <span class="pattern-type">Behavioral</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Allows an object to alter its behavior when its internal state changes. The object appears to change its class.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> TCP connections, Document workflows, Game character states, Vending machines, Order processing
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To eliminate complex conditional statements based on state and make state transitions explicit.</p>
+                        <p><strong>Where Used?</strong> Thread states (New, Runnable, Running, Blocked, Dead), TCP connection states, Order status workflows.</p>
+                        <p><strong>Best Place to Use:</strong> When an object's behavior depends on its state and must change behavior at runtime based on that state.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Each state should be a separate class</li>
+                            <li>Context maintains reference to current state</li>
+                            <li>State transitions can be in Context or State classes</li>
+                            <li>Avoid large switch statements - use polymorphism</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// State Interface
+interface OrderState {
+    void next(Order order);
+    void prev(Order order);
+    void printStatus();
+}
+
+// Context
+class Order {
+    private OrderState state;
+    
+    public Order() {
+        state = new NewOrderState();
+    }
+    
+    public void setState(OrderState state) {
+        this.state = state;
+    }
+    
+    public void nextState() {
+        state.next(this);
+    }
+    
+    public void previousState() {
+        state.prev(this);
+    }
+    
+    public void printStatus() {
+        state.printStatus();
+    }
+}
+
+// Concrete States
+class NewOrderState implements OrderState {
+    @Override
+    public void next(Order order) {
+        order.setState(new ProcessingState());
+        System.out.println("Order is now being processed");
+    }
+    
+    @Override
+    public void prev(Order order) {
+        System.out.println("Order is in initial state");
+    }
+    
+    @Override
+    public void printStatus() {
+        System.out.println("Order State: NEW");
+    }
+}
+
+class ProcessingState implements OrderState {
+    @Override
+    public void next(Order order) {
+        order.setState(new ShippedState());
+        System.out.println("Order has been shipped");
+    }
+    
+    @Override
+    public void prev(Order order) {
+        order.setState(new NewOrderState());
+        System.out.println("Order moved back to new state");
+    }
+    
+    @Override
+    public void printStatus() {
+        System.out.println("Order State: PROCESSING");
+    }
+}
+
+class ShippedState implements OrderState {
+    @Override
+    public void next(Order order) {
+        order.setState(new DeliveredState());
+        System.out.println("Order has been delivered");
+    }
+    
+    @Override
+    public void prev(Order order) {
+        order.setState(new ProcessingState());
+        System.out.println("Order moved back to processing");
+    }
+    
+    @Override
+    public void printStatus() {
+        System.out.println("Order State: SHIPPED");
+    }
+}
+
+class DeliveredState implements OrderState {
+    @Override
+    public void next(Order order) {
+        System.out.println("Order already delivered. This is the final state.");
+    }
+    
+    @Override
+    public void prev(Order order) {
+        order.setState(new ShippedState());
+        System.out.println("Order moved back to shipped");
+    }
+    
+    @Override
+    public void printStatus() {
+        System.out.println("Order State: DELIVERED");
+    }
+}
+
+// Usage
+Order order = new Order();
+order.printStatus();    // NEW
+
+order.nextState();      // Move to PROCESSING
+order.printStatus();    // PROCESSING
+
+order.nextState();      // Move to SHIPPED
+order.printStatus();    // SHIPPED
+
+order.nextState();      // Move to DELIVERED
+order.printStatus();    // DELIVERED
+
+order.nextState();      // Already in final state
+
+// Vending Machine Example
+interface VendingMachineState {
+    void insertCoin();
+    void selectProduct();
+    void dispense();
+}
+
+class VendingMachine {
+    private VendingMachineState state;
+    
+    public VendingMachine() {
+        state = new NoCoinState();
+    }
+    
+    public void setState(VendingMachineState state) {
+        this.state = state;
+    }
+    
+    public void insertCoin() {
+        state.insertCoin();
+    }
+    
+    public void selectProduct() {
+        state.selectProduct();
+    }
+    
+    public void dispense() {
+        state.dispense();
+    }
+}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ARCHITECTURAL PATTERNS -->
+            <section id="architectural" class="section">
+                <h2 class="section-title">🏛️ Architectural/System Design Patterns</h2>
+                <p class="description">High-level patterns for designing scalable, reliable, and maintainable distributed systems.</p>
+
+                <div class="expand-collapse-buttons">
+                    <button onclick="expandAll('architectural')">Expand All</button>
+                    <button onclick="collapseAll('architectural')">Collapse All</button>
+                </div>
+
+                <!-- Microservices -->
+                <div class="pattern" data-section="architectural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>1. Microservices Architecture</h3>
+                            <span class="pattern-type">Architectural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Structures an application as a collection of loosely coupled, independently deployable services.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Large-scale applications, Netflix, Amazon, Uber, E-commerce platforms
+                    </div>
+
+                    <div class="diagram">
+                        <div class="diagram-box">API Gateway</div>
+                        <p style="margin: 10px 0;">↓ Routes to</p>
+                        <div class="diagram-box">User Service</div>
+                        <div class="diagram-box">Order Service</div>
+                        <div class="diagram-box">Payment Service</div>
+                        <div class="diagram-box">Notification Service</div>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To enable independent deployment, scaling, and development of services. Each service can use different technology stacks.</p>
+                        <p><strong>Where Used?</strong> Netflix, Amazon, Uber, Spotify - any large-scale distributed system requiring high availability.</p>
+                        <p><strong>Best Place to Use:</strong> Complex applications with multiple teams, need for independent scaling, polyglot persistence requirements.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Each service should have its own database (database per service)</li>
+                            <li>Use API Gateway for routing and authentication</li>
+                            <li>Implement service discovery (Eureka, Consul)</li>
+                            <li>Use circuit breakers for fault tolerance</li>
+                            <li>Implement distributed tracing (Zipkin, Jaeger)</li>
+                            <li>Use message queues for async communication (RabbitMQ, Kafka)</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// User Service - Spring Boot
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+    
+    @Autowired
+    private UserService userService;
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<User> getUser(@PathVariable Long id) {
+        User user = userService.findById(id);
+        return ResponseEntity.ok(user);
+    }
+    
+    @PostMapping
+    public ResponseEntity<User> createUser(@RequestBody User user) {
+        User created = userService.create(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+}
+
+// Order Service - Calls User Service via RestTemplate or Feign
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+    
+    @Autowired
+    private OrderService orderService;
+    
+    @Autowired
+    private RestTemplate restTemplate; // For inter-service communication
+    
+    @PostMapping
+    public ResponseEntity<Order> createOrder(@RequestBody OrderRequest request) {
+        // Call User Service to get user details
+        String userServiceUrl = "http://user-service/api/users/" + request.getUserId();
+        User user = restTemplate.getForObject(userServiceUrl, User.class);
+        
+        if (user == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        
+        Order order = orderService.createOrder(request, user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(order);
+    }
+}
+
+// Service Discovery Configuration (Eureka Client)
+@SpringBootApplication
+@EnableEurekaClient
+public class UserServiceApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(UserServiceApplication.class, args);
+    }
+    
+    @Bean
+    @LoadBalanced // Enable client-side load balancing
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
+    }
+}
+
+// application.yml for User Service
+/*
+spring:
+  application:
+    name: user-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/userdb
+    
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+      
+server:
+  port: 8081
+*/</code></pre>
+
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✅ Pros</h4>
+                            <ul>
+                                <li>Independent deployment and scaling</li>
+                                <li>Technology diversity</li>
+                                <li>Fault isolation</li>
+                                <li>Easy to understand and develop</li>
+                                <li>Team autonomy</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>❌ Cons</h4>
+                            <ul>
+                                <li>Complex distributed system</li>
+                                <li>Network latency and failures</li>
+                                <li>Data consistency challenges</li>
+                                <li>Testing complexity</li>
+                                <li>Operational overhead</li>
+                            </ul>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <!-- API Gateway -->
+                <div class="pattern" data-section="architectural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>2. API Gateway Pattern</h3>
+                            <span class="pattern-type">Architectural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Single entry point for all client requests that routes to appropriate microservices.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Authentication, Rate limiting, Request routing, Load balancing, Request/Response transformation
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To provide a unified interface to clients, handle cross-cutting concerns, and reduce coupling between clients and services.</p>
+                        <p><strong>Where Used?</strong> Netflix Zuul, Spring Cloud Gateway, Kong, AWS API Gateway, Azure API Management.</p>
+                        <p><strong>Best Place to Use:</strong> Microservices architecture where you need centralized request handling, authentication, and routing.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Handle authentication and authorization centrally</li>
+                            <li>Implement rate limiting and throttling</li>
+                            <li>Use caching for frequently accessed data</li>
+                            <li>Transform request/response as needed</li>
+                            <li>Implement circuit breakers for resilience</li>
+                            <li>Don't put business logic in gateway</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Spring Cloud Gateway Configuration
+@SpringBootApplication
+public class ApiGatewayApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(ApiGatewayApplication.class, args);
+    }
+}
+
+// application.yml
+/*
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - RewritePath=/api/users/(?<segment>.*), /$\{segment}
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 10
+                redis-rate-limiter.burstCapacity: 20
+                
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: orderServiceCircuitBreaker
+                fallbackUri: forward:/fallback/orders
+*/
+
+// Custom Filter for Authentication
+@Component
+public class AuthenticationFilter implements GlobalFilter, Ordered {
+    
+    @Autowired
+    private JwtUtil jwtUtil;
+    
+    @Override
+    public Mono<Void> filter(ServerWebExchange exchange, 
+                             GatewayFilterChain chain) {
+        ServerHttpRequest request = exchange.getRequest();
+        
+        // Check if authorization header exists
+        if (!request.getHeaders().containsKey("Authorization")) {
+            return onError(exchange, "Missing authorization header", 
+                          HttpStatus.UNAUTHORIZED);
+        }
+        
+        String authHeader = request.getHeaders()
+                                  .get("Authorization").get(0);
+        
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            
+            try {
+                // Validate JWT token
+                if (!jwtUtil.validateToken(token)) {
+                    return onError(exchange, "Invalid token", 
+                                  HttpStatus.UNAUTHORIZED);
+                }
+                
+                // Add user info to request header
+                String username = jwtUtil.extractUsername(token);
+                request.mutate()
+                      .header("X-User-Id", username)
+                      .build();
+                      
+            } catch (Exception e) {
+                return onError(exchange, "Token validation failed", 
+                              HttpStatus.UNAUTHORIZED);
+            }
+        }
+        
+        return chain.filter(exchange);
+    }
+    
+    private Mono<Void> onError(ServerWebExchange exchange, 
+                               String err, HttpStatus httpStatus) {
+        ServerHttpResponse response = exchange.getResponse();
+        response.setStatusCode(httpStatus);
+        return response.setComplete();
+    }
+    
+    @Override
+    public int getOrder() {
+        return -1; // Highest precedence
+    }
+}
+
+// Rate Limiting Filter
+@Configuration
+public class RateLimiterConfig {
+    
+    @Bean
+    public KeyResolver userKeyResolver() {
+        return exchange -> Mono.just(
+            exchange.getRequest()
+                   .getRemoteAddress()
+                   .getAddress()
+                   .getHostAddress()
+        );
+    }
+}
+
+// Fallback Controller
+@RestController
+public class FallbackController {
+    
+    @RequestMapping("/fallback/orders")
+    public ResponseEntity<String> ordersFallback() {
+        return ResponseEntity.ok(
+            "Order service is currently unavailable. Please try again later."
+        );
+    }
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Circuit Breaker -->
+                <div class="pattern" data-section="architectural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>3. Circuit Breaker Pattern</h3>
+                            <span class="pattern-type">Architectural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Prevents cascading failures by stopping requests to a failing service and providing fallback responses.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Microservice resilience, API fault tolerance, Preventing cascading failures
+                    </div>
+
+                    <div class="diagram">
+                        <div class="diagram-box" style="background: #28a745;">CLOSED<br>(Normal)</div>
+                        <span class="arrow">→</span>
+                        <div class="diagram-box" style="background: #ffc107;">OPEN<br>(Failing)</div>
+                        <span class="arrow">→</span>
+                        <div class="diagram-box" style="background: #17a2b8;">HALF-OPEN<br>(Testing)</div>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To prevent application from repeatedly trying to execute an operation that's likely to fail, allowing it to recover gracefully.</p>
+                        <p><strong>Where Used?</strong> Netflix Hystrix, Resilience4j, Spring Cloud Circuit Breaker, any distributed system with external dependencies.</p>
+                        <p><strong>Best Place to Use:</strong> Remote service calls, database operations, external API calls that might fail or timeout.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Set appropriate timeout thresholds</li>
+                            <li>Define failure rate threshold (e.g., 50% failures)</li>
+                            <li>Implement fallback mechanisms</li>
+                            <li>Monitor circuit breaker metrics</li>
+                            <li>Use thread pools to prevent resource exhaustion</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Using Resilience4j Circuit Breaker
+@Service
+public class OrderService {
+    
+    @Autowired
+    private RestTemplate restTemplate;
+    
+    @Autowired
+    private CircuitBreakerFactory circuitBreakerFactory;
+    
+    public Order getOrder(Long orderId) {
+        CircuitBreaker circuitBreaker = 
+            circuitBreakerFactory.create("orderService");
+        
+        return circuitBreaker.run(
+            () -> callExternalService(orderId),
+            throwable -> getFallbackOrder(orderId)
+        );
+    }
+    
+    private Order callExternalService(Long orderId) {
+        String url = "http://order-service/api/orders/" + orderId;
+        return restTemplate.getForObject(url, Order.class);
+    }
+    
+    private Order getFallbackOrder(Long orderId) {
+        // Return cached data or default order
+        return new Order(orderId, "Fallback Order", "PENDING");
+    }
+}
+
+// Circuit Breaker Configuration
+@Configuration
+public class CircuitBreakerConfig {
+    
+    @Bean
+    public Customizer<Resilience4JCircuitBreakerFactory> 
+           defaultCustomizer() {
+        return factory -> factory.configureDefault(id -> 
+            new Resilience4JConfigBuilder(id)
+                .circuitBreakerConfig(CircuitBreakerConfig.custom()
+                    .failureRateThreshold(50)              // 50% failure rate
+                    .waitDurationInOpenState(Duration.ofSeconds(30))
+                    .slidingWindowSize(10)                 // Last 10 calls
+                    .minimumNumberOfCalls(5)
+                    .permittedNumberOfCallsInHalfOpenState(3)
+                    .build())
+                .timeLimiterConfig(TimeLimiterConfig.custom()
+                    .timeoutDuration(Duration.ofSeconds(3))
+                    .build())
+                .build()
+        );
+    }
+}
+
+// Using @CircuitBreaker annotation
+@Service
+public class PaymentService {
+    
+    @CircuitBreaker(name = "paymentService", fallbackMethod = "fallbackPayment")
+    @Retry(name = "paymentService")
+    @TimeLimiter(name = "paymentService")
+    public CompletableFuture<PaymentResponse> processPayment(
+                                            PaymentRequest request) {
+        // Call external payment gateway
+        return CompletableFuture.supplyAsync(() -> 
+            paymentGateway.process(request)
+        );
+    }
+    
+    private CompletableFuture<PaymentResponse> fallbackPayment(
+                PaymentRequest request, Exception ex) {
+        // Return fallback response
+        return CompletableFuture.completedFuture(
+            new PaymentResponse("FAILED", "Service unavailable")
+        );
+    }
+}
+
+// application.yml configuration
+/*
+resilience4j:
+  circuitbreaker:
+    instances:
+      orderService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 30s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+        
+  retry:
+    instances:
+      paymentService:
+        maxAttempts: 3
+        waitDuration: 1s
+        
+  timelimiter:
+    instances:
+      paymentService:
+        timeoutDuration: 3s
+*/</code></pre>
+                    </div>
+                </div>
+
+                <!-- CQRS -->
+                <div class="pattern" data-section="architectural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>4. CQRS (Command Query Responsibility Segregation)</h3>
+                            <span class="pattern-type">Architectural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Separates read and write operations into different models for better scalability and performance.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> High-traffic applications, Complex domains, Event sourcing, Reporting systems
+                    </div>
+
+                    <div class="diagram">
+                        <div class="diagram-box">Write Model<br>(Commands)</div>
+                        <span class="arrow">→</span>
+                        <div class="diagram-box">Write DB</div>
+                        <br><br>
+                        <div class="diagram-box">Read Model<br>(Queries)</div>
+                        <span class="arrow">→</span>
+                        <div class="diagram-box">Read DB</div>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To optimize read and write operations independently, scale them separately, and use different data models for each.</p>
+                        <p><strong>Where Used?</strong> E-commerce (product catalog), Banking systems, Analytics platforms, any system with complex queries and high read/write ratios.</p>
+                        <p><strong>Best Place to Use:</strong> When read and write operations have vastly different performance characteristics or when you need to scale them independently.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Use event-driven architecture for synchronization</li>
+                            <li>Implement eventual consistency</li>
+                            <li>Separate command and query DTOs</li>
+                            <li>Use different databases for read/write if needed</li>
+                            <li>Consider using Axon Framework or MediatR</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Command Side - Write Operations
+public interface Command {}
+
+public class CreateUserCommand implements Command {
+    private final String username;
+    private final String email;
+    private final String password;
+    
+    public CreateUserCommand(String username, String email, String password) {
+        this.username = username;
+        this.email = email;
+        this.password = password;
+    }
+    
+    // Getters
+}
+
+@Service
+public class UserCommandHandler {
+    
+    @Autowired
+    private UserWriteRepository writeRepository;
+    
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
+    
+    public void handle(CreateUserCommand command) {
+        // Validate
+        if (writeRepository.existsByUsername(command.getUsername())) {
+            throw new UserAlreadyExistsException();
+        }
+        
+        // Create and save
+        User user = new User(
+            UUID.randomUUID(),
+            command.getUsername(),
+            command.getEmail(),
+            hashPassword(command.getPassword())
+        );
+        
+        writeRepository.save(user);
+        
+        // Publish event for read model update
+        eventPublisher.publishEvent(
+            new UserCreatedEvent(user.getId(), user.getUsername(), user.getEmail())
+        );
+    }
+}
+
+// Query Side - Read Operations
+public interface Query {}
+
+public class GetUserQuery implements Query {
+    private final UUID userId;
+    
+    public GetUserQuery(UUID userId) {
+        this.userId = userId;
+    }
+    
+    public UUID getUserId() {
+        return userId;
+    }
+}
+
+public class UserReadModel {
+    private UUID id;
+    private String username;
+    private String email;
+    private LocalDateTime createdAt;
+    private int totalOrders;
+    
+    // Getters and setters
+}
+
+@Service
+public class UserQueryHandler {
+    
+    @Autowired
+    private UserReadRepository readRepository;
+    
+    public UserReadModel handle(GetUserQuery query) {
+        return readRepository.findById(query.getUserId())
+                           .orElseThrow(() -> new UserNotFoundException());
+    }
+    
+    public List<UserReadModel> getAllUsers() {
+        return readRepository.findAll();
+    }
+}
+
+// Event Handler - Synchronizes Read Model
+@Component
+public class UserEventHandler {
+    
+    @Autowired
+    private UserReadRepository readRepository;
+    
+    @EventListener
+    public void on(UserCreatedEvent event) {
+        UserReadModel readModel = new UserReadModel();
+        readModel.setId(event.getUserId());
+        readModel.setUsername(event.getUsername());
+        readModel.setEmail(event.getEmail());
+        readModel.setCreatedAt(LocalDateTime.now());
+        readModel.setTotalOrders(0);
+        
+        readRepository.save(readModel);
+    }
+}
+
+// Controller - Uses Command and Query handlers
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+    
+    @Autowired
+    private UserCommandHandler commandHandler;
+    
+    @Autowired
+    private UserQueryHandler queryHandler;
+    
+    @PostMapping
+    public ResponseEntity<Void> createUser(@RequestBody CreateUserRequest request) {
+        CreateUserCommand command = new CreateUserCommand(
+            request.getUsername(),
+            request.getEmail(),
+            request.getPassword()
+        );
+        
+        commandHandler.handle(command);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<UserReadModel> getUser(@PathVariable UUID id) {
+        GetUserQuery query = new GetUserQuery(id);
+        UserReadModel user = queryHandler.handle(query);
+        return ResponseEntity.ok(user);
+    }
+    
+    @GetMapping
+    public ResponseEntity<List<UserReadModel>> getAllUsers() {
+        List<UserReadModel> users = queryHandler.getAllUsers();
+        return ResponseEntity.ok(users);
+    }
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Event Sourcing -->
+                <div class="pattern" data-section="architectural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>5. Event Sourcing Pattern</h3>
+                            <span class="pattern-type">Architectural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Stores state changes as a sequence of events rather than just current state. Complete audit trail of all changes.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Audit trails, Financial systems, Version control, Time-travel debugging, Banking transactions
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To maintain complete history of all changes, enable time-travel queries, and support event replay for rebuilding state.</p>
+                        <p><strong>Where Used?</strong> Banking systems, E-commerce order tracking, Git version control, Collaborative editing tools.</p>
+                        <p><strong>Best Place to Use:</strong> When you need complete audit trail, ability to reconstruct past states, or when event history is valuable business data.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Events are immutable - never modify past events</li>
+                            <li>Use event store (EventStoreDB, Kafka)</li>
+                            <li>Implement snapshots for performance</li>
+                            <li>Version your events for backward compatibility</li>
+                            <li>Combine with CQRS for optimal results</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// Event Base Class
+public abstract class Event {
+    private final UUID eventId;
+    private final UUID aggregateId;
+    private final LocalDateTime timestamp;
+    private final long version;
+    
+    protected Event(UUID aggregateId, long version) {
+        this.eventId = UUID.randomUUID();
+        this.aggregateId = aggregateId;
+        this.timestamp = LocalDateTime.now();
+        this.version = version;
+    }
+    
+    // Getters
+}
+
+// Domain Events
+public class AccountCreatedEvent extends Event {
+    private final String accountNumber;
+    private final String owner;
+    
+    public AccountCreatedEvent(UUID aggregateId, long version, 
+                              String accountNumber, String owner) {
+        super(aggregateId, version);
+        this.accountNumber = accountNumber;
+        this.owner = owner;
+    }
+    
+    // Getters
+}
+
+public class MoneyDepositedEvent extends Event {
+    private final BigDecimal amount;
+    
+    public MoneyDepositedEvent(UUID aggregateId, long version, BigDecimal amount) {
+        super(aggregateId, version);
+        this.amount = amount;
+    }
+    
+    public BigDecimal getAmount() {
+        return amount;
+    }
+}
+
+public class MoneyWithdrawnEvent extends Event {
+    private final BigDecimal amount;
+    
+    public MoneyWithdrawnEvent(UUID aggregateId, long version, BigDecimal amount) {
+        super(aggregateId, version);
+        this.amount = amount;
+    }
+    
+    public BigDecimal getAmount() {
+        return amount;
+    }
+}
+
+// Aggregate Root
+public class BankAccount {
+    private UUID accountId;
+    private String accountNumber;
+    private String owner;
+    private BigDecimal balance;
+    private long version;
+    private List<Event> uncommittedEvents = new ArrayList<>();
+    
+    // Constructor for new account
+    public BankAccount(String accountNumber, String owner) {
+        apply(new AccountCreatedEvent(
+            UUID.randomUUID(), 0, accountNumber, owner
+        ));
+    }
+    
+    // Constructor for rebuilding from events
+    private BankAccount(UUID accountId, List<Event> events) {
+        for (Event event : events) {
+            applyEvent(event);
+        }
+    }
+    
+    public void deposit(BigDecimal amount) {
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        apply(new MoneyDepositedEvent(accountId, version + 1, amount));
+    }
+    
+    public void withdraw(BigDecimal amount) {
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        if (balance.compareTo(amount) < 0) {
+            throw new IllegalStateException("Insufficient funds");
+        }
+        apply(new MoneyWithdrawnEvent(accountId, version + 1, amount));
+    }
+    
+    private void apply(Event event) {
+        applyEvent(event);
+        uncommittedEvents.add(event);
+    }
+    
+    private void applyEvent(Event event) {
+        if (event instanceof AccountCreatedEvent) {
+            AccountCreatedEvent e = (AccountCreatedEvent) event;
+            this.accountId = e.getAggregateId();
+            this.accountNumber = e.getAccountNumber();
+            this.owner = e.getOwner();
+            this.balance = BigDecimal.ZERO;
+            this.version = e.getVersion();
+        } else if (event instanceof MoneyDepositedEvent) {
+            MoneyDepositedEvent e = (MoneyDepositedEvent) event;
+            this.balance = this.balance.add(e.getAmount());
+            this.version = e.getVersion();
+        } else if (event instanceof MoneyWithdrawnEvent) {
+            MoneyWithdrawnEvent e = (MoneyWithdrawnEvent) event;
+            this.balance = this.balance.subtract(e.getAmount());
+            this.version = e.getVersion();
+        }
+    }
+    
+    public List<Event> getUncommittedEvents() {
+        return new ArrayList<>(uncommittedEvents);
+    }
+    
+    public void markEventsAsCommitted() {
+        uncommittedEvents.clear();
+    }
+    
+    // Rebuild account from event history
+    public static BankAccount fromEvents(UUID accountId, List<Event> events) {
+        return new BankAccount(accountId, events);
+    }
+    
+    // Getters
+    public BigDecimal getBalance() {
+        return balance;
+    }
+}
+
+// Event Store Repository
+@Repository
+public class EventStore {
+    
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+    
+    public void save(List<Event> events) {
+        for (Event event : events) {
+            String sql = "INSERT INTO events (event_id, aggregate_id, event_type, " +
+                        "event_data, timestamp, version) VALUES (?, ?, ?, ?, ?, ?)";
+            
+            jdbcTemplate.update(sql,
+                event.getEventId(),
+                event.getAggregateId(),
+                event.getClass().getSimpleName(),
+                serializeEvent(event),
+                event.getTimestamp(),
+                event.getVersion()
+            );
+        }
+    }
+    
+    public List<Event> getEvents(UUID aggregateId) {
+        String sql = "SELECT * FROM events WHERE aggregate_id = ? ORDER BY version";
+        
+        return jdbcTemplate.query(sql, 
+            new Object[]{aggregateId},
+            (rs, rowNum) -> deserializeEvent(
+                rs.getString("event_type"),
+                rs.getString("event_data")
+            )
+        );
+    }
+    
+    private String serializeEvent(Event event) {
+        // Use Jackson or similar to serialize
+        return new ObjectMapper().writeValueAsString(event);
+    }
+    
+    private Event deserializeEvent(String eventType, String eventData) {
+        // Deserialize based on event type
+        ObjectMapper mapper = new ObjectMapper();
+        // Implementation details...
+        return null;
+    }
+}
+
+// Usage
+BankAccount account = new BankAccount("ACC123", "John Doe");
+account.deposit(new BigDecimal("1000"));
+account.withdraw(new BigDecimal("200"));
+account.deposit(new BigDecimal("500"));
+
+// Save events
+eventStore.save(account.getUncommittedEvents());
+account.markEventsAsCommitted();
+
+System.out.println("Current Balance: " + account.getBalance()); // 1300
+
+// Rebuild account from events
+List<Event> events = eventStore.getEvents(account.getAccountId());
+BankAccount rebuiltAccount = BankAccount.fromEvents(account.getAccountId(), events);
+System.out.println("Rebuilt Balance: " + rebuiltAccount.getBalance()); // 1300</code></pre>
+                    </div>
+                </div>
+
+                <!-- Load Balancer -->
+                <div class="pattern" data-section="architectural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>6. Load Balancing Pattern</h3>
+                            <span class="pattern-type">Architectural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Distributes incoming requests across multiple servers to optimize resource utilization and prevent overload.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> High availability, Scalability, Traffic distribution, Server health management
+                    </div>
+
+                    <div class="diagram">
+                        <div class="diagram-box">Load Balancer</div>
+                        <p style="margin: 10px 0;">↓ Distributes</p>
+                        <div class="diagram-box">Server 1</div>
+                        <div class="diagram-box">Server 2</div>
+                        <div class="diagram-box">Server 3</div>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To distribute load evenly, prevent single point of failure, achieve high availability, and improve response times.</p>
+                        <p><strong>Where Used?</strong> Nginx, HAProxy, AWS ELB/ALB, Spring Cloud LoadBalancer, Ribbon, web servers, database read replicas.</p>
+                        <p><strong>Best Place to Use:</strong> High-traffic applications, microservices, database clustering, distributed systems.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Implement health checks to remove unhealthy servers</li>
+                            <li>Choose appropriate algorithm (Round Robin, Least Connections, IP Hash)</li>
+                            <li>Use sticky sessions for stateful applications</li>
+                            <li>Monitor server metrics and adjust weights</li>
+                            <li>Implement circuit breakers for failing servers</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// 1. Simple Load Balancer with Different Algorithms
+public class LoadBalancer {
+    private List<Server> servers;
+    private int currentIndex = 0;
+    
+    public LoadBalancer(List<Server> servers) {
+        this.servers = servers;
+    }
+    
+    // Round Robin Algorithm
+    public synchronized Server roundRobin() {
+        Server server = servers.get(currentIndex);
+        currentIndex = (currentIndex + 1) % servers.size();
+        return server;
+    }
+    
+    // Least Connections Algorithm
+    public Server leastConnections() {
+        return servers.stream()
+                     .min(Comparator.comparingInt(Server::getActiveConnections))
+                     .orElseThrow(() -> new NoAvailableServerException());
+    }
+    
+    // Weighted Round Robin
+    public synchronized Server weightedRoundRobin() {
+        int totalWeight = servers.stream()
+                                .mapToInt(Server::getWeight)
+                                .sum();
+        
+        int random = new Random().nextInt(totalWeight);
+        int weightSum = 0;
+        
+        for (Server server : servers) {
+            weightSum += server.getWeight();
+            if (random < weightSum) {
+                return server;
+            }
+        }
+        
+        return servers.get(0);
+    }
+    
+    // Random Selection
+    public Server random() {
+        int index = new Random().nextInt(servers.size());
+        return servers.get(index);
+    }
+    
+    // IP Hash - Consistent routing based on client IP
+    public Server ipHash(String clientIp) {
+        int hash = Math.abs(clientIp.hashCode());
+        int index = hash % servers.size();
+        return servers.get(index);
+    }
+}
+
+class Server {
+    private String url;
+    private int activeConnections;
+    private int weight;
+    private boolean healthy;
+    
+    public Server(String url, int weight) {
+        this.url = url;
+        this.weight = weight;
+        this.healthy = true;
+        this.activeConnections = 0;
+    }
+    
+    public void incrementConnections() {
+        activeConnections++;
+    }
+    
+    public void decrementConnections() {
+        activeConnections--;
+    }
+    
+    // Getters and setters
+    public String getUrl() { return url; }
+    public int getActiveConnections() { return activeConnections; }
+    public int getWeight() { return weight; }
+    public boolean isHealthy() { return healthy; }
+    public void setHealthy(boolean healthy) { this.healthy = healthy; }
+}
+
+// 2. Spring Cloud LoadBalancer Configuration
+@Configuration
+@LoadBalancerClient(name = "user-service", configuration = CustomLoadBalancerConfig.class)
+public class LoadBalancerConfiguration {
+}
+
+public class CustomLoadBalancerConfig {
+    
+    @Bean
+    public ServiceInstanceListSupplier serviceInstanceListSupplier(
+            ConfigurableApplicationContext context) {
+        return ServiceInstanceListSupplier.builder()
+                .withDiscoveryClient()
+                .withHealthChecks()
+                .build(context);
+    }
+    
+    @Bean
+    public ReactorLoadBalancer<ServiceInstance> reactorServiceInstanceLoadBalancer(
+            Environment environment,
+            LoadBalancerClientFactory loadBalancerClientFactory) {
+        
+        String name = environment.getProperty(LoadBalancerClientFactory.PROPERTY_NAME);
+        return new RoundRobinLoadBalancer(
+            loadBalancerClientFactory.getLazyProvider(name, 
+                                      ServiceInstanceListSupplier.class),
+            name
+        );
+    }
+}
+
+// 3. Using RestTemplate with LoadBalancer
+@Configuration
+public class RestTemplateConfig {
+    
+    @Bean
+    @LoadBalanced  // Enable client-side load balancing
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
+    }
+}
+
+@Service
+public class OrderService {
+    
+    @Autowired
+    @LoadBalanced
+    private RestTemplate restTemplate;
+    
+    public User getUserFromService(Long userId) {
+        // Load balancer automatically distributes requests
+        String url = "http://user-service/api/users/" + userId;
+        return restTemplate.getForObject(url, User.class);
+    }
+}
+
+// 4. Health Check Implementation
+@Component
+public class ServerHealthChecker {
+    
+    private ScheduledExecutorService scheduler = 
+        Executors.newScheduledThreadPool(1);
+    
+    public void startHealthChecks(List<Server> servers) {
+        scheduler.scheduleAtFixedRate(() -> {
+            for (Server server : servers) {
+                checkHealth(server);
+            }
+        }, 0, 30, TimeUnit.SECONDS);
+    }
+    
+    private void checkHealth(Server server) {
+        try {
+            URL url = new URL(server.getUrl() + "/health");
+            HttpURLConnection connection = 
+                (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(5000);
+            
+            int responseCode = connection.getResponseCode();
+            server.setHealthy(responseCode == 200);
+            
+        } catch (IOException e) {
+            server.setHealthy(false);
+        }
+    }
+}
+
+// 5. Advanced Load Balancer with Health Checks
+public class SmartLoadBalancer {
+    private List<Server> servers;
+    private ServerHealthChecker healthChecker;
+    private int currentIndex = 0;
+    
+    public SmartLoadBalancer(List<Server> servers) {
+        this.servers = servers;
+        this.healthChecker = new ServerHealthChecker();
+        healthChecker.startHealthChecks(servers);
+    }
+    
+    public Server getNextServer() {
+        List<Server> healthyServers = servers.stream()
+                                            .filter(Server::isHealthy)
+                                            .collect(Collectors.toList());
+        
+        if (healthyServers.isEmpty()) {
+            throw new NoAvailableServerException("No healthy servers available");
+        }
+        
+        return leastConnections(healthyServers);
+    }
+    
+    private Server leastConnections(List<Server> healthyServers) {
+        return healthyServers.stream()
+                           .min(Comparator.comparingInt(Server::getActiveConnections))
+                           .get();
+    }
+}
+
+// Usage Example
+public class LoadBalancerDemo {
+    public static void main(String[] args) {
+        List<Server> servers = Arrays.asList(
+            new Server("http://server1:8080", 3),
+            new Server("http://server2:8080", 2),
+            new Server("http://server3:8080", 5)
+        );
+        
+        LoadBalancer lb = new LoadBalancer(servers);
+        
+        // Route 10 requests
+        for (int i = 0; i < 10; i++) {
+            Server server = lb.roundRobin();
+            System.out.println("Request " + i + " -> " + server.getUrl());
+        }
+    }
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Caching -->
+                <div class="pattern" data-section="architectural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>7. Caching Patterns</h3>
+                            <span class="pattern-type">Architectural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Stores frequently accessed data in memory for faster retrieval, reducing database load and latency.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Database query caching, API responses, Session data, CDN content
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To improve performance, reduce latency, decrease database load, and lower costs by minimizing expensive operations.</p>
+                        <p><strong>Where Used?</strong> Redis, Memcached, Ehcache, Spring Cache, CDN caching, Browser caching.</p>
+                        <p><strong>Best Place to Use:</strong> Frequently accessed data that doesn't change often, session data, API responses.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Choose appropriate eviction policy (LRU, LFU, FIFO)</li>
+                            <li>Set proper TTL (Time To Live)</li>
+                            <li>Use cache-aside for read-heavy workloads</li>
+                            <li>Use write-through for write-heavy workloads</li>
+                            <li>Monitor cache hit ratio</li>
+                            <li>Handle cache stampede (use locks)</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// 1. Cache-Aside (Lazy Loading) Pattern
+@Service
+public class ProductService {
+    
+    @Autowired
+    private ProductRepository repository;
+    
+    @Autowired
+    private CacheManager cacheManager;
+    
+    public Product getProduct(Long id) {
+        // Check cache first
+        Cache cache = cacheManager.getCache("products");
+        Product product = cache.get(id, Product.class);
+        
+        if (product == null) {
+            // Cache miss - fetch from database
+            product = repository.findById(id)
+                              .orElseThrow(() -> new ProductNotFoundException());
+            
+            // Store in cache
+            cache.put(id, product);
+        }
+        
+        return product;
+    }
+    
+    public void updateProduct(Product product) {
+        repository.save(product);
+        
+        // Invalidate cache
+        Cache cache = cacheManager.getCache("products");
+        cache.evict(product.getId());
+    }
+}
+
+// 2. Using Spring Cache Annotations
+@Service
+public class UserService {
+    
+    @Autowired
+    private UserRepository userRepository;
+    
+    @Cacheable(value = "users", key = "#id")
+    public User getUserById(Long id) {
+        System.out.println("Fetching from database for user: " + id);
+        return userRepository.findById(id)
+                           .orElseThrow(() -> new UserNotFoundException());
+    }
+    
+    @CachePut(value = "users", key = "#user.id")
+    public User updateUser(User user) {
+        return userRepository.save(user);
+    }
+    
+    @CacheEvict(value = "users", key = "#id")
+    public void deleteUser(Long id) {
+        userRepository.deleteById(id);
+    }
+    
+    @CacheEvict(value = "users", allEntries = true)
+    public void deleteAllUsers() {
+        userRepository.deleteAll();
+    }
+    
+    @Cacheable(value = "users", key = "#email", 
+               condition = "#email != null")
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+}
+
+// 3. LRU Cache Implementation
+public class LRUCache<K, V> {
+    private final int capacity;
+    private final Map<K, V> cache;
+    
+    public LRUCache(int capacity) {
+        this.capacity = capacity;
+        // LinkedHashMap maintains insertion order
+        this.cache = new LinkedHashMap<K, V>(capacity, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+                return size() > capacity;
+            }
+        };
+    }
+    
+    public synchronized V get(K key) {
+        return cache.get(key);
+    }
+    
+    public synchronized void put(K key, V value) {
+        cache.put(key, value);
+    }
+    
+    public synchronized void remove(K key) {
+        cache.remove(key);
+    }
+    
+    public synchronized void clear() {
+        cache.clear();
+    }
+    
+    public synchronized int size() {
+        return cache.size();
+    }
+}
+
+// 4. Redis Cache Configuration
+@Configuration
+@EnableCaching
+public class RedisCacheConfig {
+    
+    @Bean
+    public RedisTemplate<String, Object> redisTemplate(
+                                        RedisConnectionFactory factory) {
+        RedisTemplate<String, Object> template = new RedisTemplate<>();
+        template.setConnectionFactory(factory);
+        
+        // Use Jackson for serialization
+        Jackson2JsonRedisSerializer<Object> serializer = 
+            new Jackson2JsonRedisSerializer<>(Object.class);
+        
+        template.setKeySerializer(new StringRedisSerializer());
+        template.setValueSerializer(serializer);
+        template.setHashKeySerializer(new StringRedisSerializer());
+        template.setHashValueSerializer(serializer);
+        
+        return template;
+    }
+    
+    @Bean
+    public CacheManager cacheManager(RedisConnectionFactory factory) {
+        RedisCacheConfiguration config = RedisCacheConfiguration
+            .defaultCacheConfig()
+            .entryTtl(Duration.ofMinutes(10))
+            .disableCachingNullValues()
+            .serializeKeysWith(
+                RedisSerializationContext.SerializationPair
+                    .fromSerializer(new StringRedisSerializer())
+            )
+            .serializeValuesWith(
+                RedisSerializationContext.SerializationPair
+                    .fromSerializer(new GenericJackson2JsonRedisSerializer())
+            );
+        
+        return RedisCacheManager.builder(factory)
+                               .cacheDefaults(config)
+                               .build();
+    }
+}
+
+// 5. Write-Through Cache Pattern
+@Service
+public class OrderService {
+    
+    @Autowired
+    private OrderRepository repository;
+    
+    @Autowired
+    private RedisTemplate<String, Order> redisTemplate;
+    
+    public Order createOrder(Order order) {
+        // Write to database
+        Order savedOrder = repository.save(order);
+        
+        // Write to cache simultaneously
+        String cacheKey = "order:" + savedOrder.getId();
+        redisTemplate.opsForValue().set(
+            cacheKey, 
+            savedOrder, 
+            10, 
+            TimeUnit.MINUTES
+        );
+        
+        return savedOrder;
+    }
+    
+    public Order getOrder(Long id) {
+        String cacheKey = "order:" + id;
+        
+        // Try cache first
+        Order order = redisTemplate.opsForValue().get(cacheKey);
+        
+        if (order == null) {
+            // Fetch from database
+            order = repository.findById(id)
+                            .orElseThrow(() -> new OrderNotFoundException());
+            
+            // Update cache
+            redisTemplate.opsForValue().set(cacheKey, order);
+        }
+        
+        return order;
+    }
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Rate Limiting -->
+                <div class="pattern" data-section="architectural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>8. Rate Limiting Pattern</h3>
+                            <span class="pattern-type">Architectural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Controls the rate of requests to prevent abuse, ensure fair usage, and protect system resources.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> API protection, DDoS prevention, Resource management, Preventing brute force attacks
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To prevent system overload, protect against DDoS attacks, ensure fair resource allocation, and maintain quality of service.</p>
+                        <p><strong>Where Used?</strong> Public APIs (Twitter, GitHub), Payment gateways, Login systems, Microservices communication.</p>
+                        <p><strong>Best Place to Use:</strong> API endpoints, login attempts, payment processing, resource-intensive operations.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Choose appropriate algorithm (Token Bucket, Sliding Window)</li>
+                            <li>Return proper HTTP status codes (429 Too Many Requests)</li>
+                            <li>Include rate limit headers (X-RateLimit-*)</li>
+                            <li>Implement different limits for different user tiers</li>
+                            <li>Use distributed rate limiting (Redis) for microservices</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// 1. Token Bucket Algorithm
+public class TokenBucket {
+    private final long capacity;
+    private final double refillRate; // tokens per second
+    private double tokens;
+    private long lastRefillTime;
+    
+    public TokenBucket(long capacity, double refillRate) {
+        this.capacity = capacity;
+        this.refillRate = refillRate;
+        this.tokens = capacity;
+        this.lastRefillTime = System.currentTimeMillis();
+    }
+    
+    public synchronized boolean allowRequest() {
+        refill();
+        
+        if (tokens >= 1) {
+            tokens--;
+            return true;
+        }
+        
+        return false;
+    }
+    
+    private void refill() {
+        long now = System.currentTimeMillis();
+        double timePassed = (now - lastRefillTime) / 1000.0;
+        double tokensToAdd = timePassed * refillRate;
+        
+        tokens = Math.min(capacity, tokens + tokensToAdd);
+        lastRefillTime = now;
+    }
+}
+
+// 2. Sliding Window Rate Limiter
+public class SlidingWindowRateLimiter {
+    private final int maxRequests;
+    private final long windowMs;
+    private final Queue<Long> requestTimestamps;
+    
+    public SlidingWindowRateLimiter(int maxRequests, long windowMs) {
+        this.maxRequests = maxRequests;
+        this.windowMs = windowMs;
+        this.requestTimestamps = new LinkedList<>();
+    }
+    
+    public synchronized boolean allowRequest() {
+        long now = System.currentTimeMillis();
+        long windowStart = now - windowMs;
+        
+        // Remove old requests outside window
+        while (!requestTimestamps.isEmpty() && 
+               requestTimestamps.peek() <= windowStart) {
+            requestTimestamps.poll();
+        }
+        
+        if (requestTimestamps.size() < maxRequests) {
+            requestTimestamps.offer(now);
+            return true;
+        }
+        
+        return false;
+    }
+}
+
+// 3. Spring Boot Rate Limiter using Bucket4j
+@Configuration
+public class RateLimitConfig {
+    
+    @Bean
+    public CacheManager cacheManager() {
+        return new ConcurrentMapCacheManager("rate-limit-buckets");
+    }
+    
+    public Bucket resolveBucket(String key) {
+        Cache cache = cacheManager().getCache("rate-limit-buckets");
+        Bucket bucket = cache.get(key, Bucket.class);
+        
+        if (bucket == null) {
+            Bandwidth limit = Bandwidth.classic(
+                10,  // 10 requests
+                Refill.greedy(10, Duration.ofMinutes(1))
+            );
+            
+            bucket = Bucket.builder()
+                          .addLimit(limit)
+                          .build();
+            
+            cache.put(key, bucket);
+        }
+        
+        return bucket;
+    }
+}
+
+// 4. Rate Limiting Interceptor
+@Component
+public class RateLimitInterceptor implements HandlerInterceptor {
+    
+    @Autowired
+    private RateLimitConfig rateLimitConfig;
+    
+    @Override
+    public boolean preHandle(HttpServletRequest request, 
+                           HttpServletResponse response, 
+                           Object handler) throws Exception {
+        
+        // Get client identifier (IP, API key, user ID)
+        String clientId = getClientId(request);
+        
+        Bucket bucket = rateLimitConfig.resolveBucket(clientId);
+        ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
+        
+        if (probe.isConsumed()) {
+            // Add rate limit headers
+            response.addHeader("X-Rate-Limit-Remaining", 
+                             String.valueOf(probe.getRemainingTokens()));
+            return true;
+        } else {
+            long waitForRefill = probe.getNanosToWaitForRefill() / 1_000_000_000;
+            
+            response.addHeader("X-Rate-Limit-Retry-After-Seconds", 
+                             String.valueOf(waitForRefill));
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+            response.getWriter().write(
+                "Too many requests. Please try again later."
+            );
+            return false;
+        }
+    }
+    
+    private String getClientId(HttpServletRequest request) {
+        // Try API key first
+        String apiKey = request.getHeader("X-API-Key");
+        if (apiKey != null) {
+            return apiKey;
+        }
+        
+        // Fall back to IP address
+        return request.getRemoteAddr();
+    }
+}
+
+// 5. Redis-based Distributed Rate Limiter
+@Service
+public class RedisRateLimiter {
+    
+    @Autowired
+    private RedisTemplate<String, String> redisTemplate;
+    
+    public boolean allowRequest(String key, int maxRequests, int windowSeconds) {
+        String redisKey = "rate_limit:" + key;
+        long now = System.currentTimeMillis();
+        long windowStart = now - (windowSeconds * 1000);
+        
+        // Remove old entries
+        redisTemplate.opsForZSet().removeRangeByScore(
+            redisKey, 0, windowStart
+        );
+        
+        // Count requests in window
+        Long count = redisTemplate.opsForZSet().zCard(redisKey);
+        
+        if (count < maxRequests) {
+            // Add current request
+            redisTemplate.opsForZSet().add(redisKey, 
+                                          String.valueOf(now), 
+                                          now);
+            
+            // Set expiry
+            redisTemplate.expire(redisKey, 
+                               windowSeconds, 
+                               TimeUnit.SECONDS);
+            
+            return true;
+        }
+        
+        return false;
+    }
+}
+
+// 6. Using @RateLimiter Annotation (Custom)
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface RateLimited {
+    int maxRequests() default 10;
+    int windowSeconds() default 60;
+}
+
+@RestController
+@RequestMapping("/api")
+public class ApiController {
+    
+    @RateLimited(maxRequests = 5, windowSeconds = 60)
+    @GetMapping("/data")
+    public ResponseEntity<String> getData() {
+        return ResponseEntity.ok("Data retrieved successfully");
+    }
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Message Queue -->
+                <div class="pattern" data-section="architectural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>9. Message Queue Pattern</h3>
+                            <span class="pattern-type">Architectural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Asynchronous communication between services using message brokers for reliable, decoupled messaging.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Async processing, Task queues, Event-driven architecture, Order processing, Email notifications
+                    </div>
+
+                    <div class="diagram">
+                        <div class="diagram-box">Producer</div>
+                        <span class="arrow">→</span>
+                        <div class="diagram-box">Message Queue</div>
+                        <span class="arrow">→</span>
+                        <div class="diagram-box">Consumer</div>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To decouple services, enable asynchronous processing, buffer requests during traffic spikes, and ensure reliable delivery.</p>
+                        <p><strong>Where Used?</strong> RabbitMQ, Apache Kafka, AWS SQS, ActiveMQ, Redis Pub/Sub - order processing, notifications, log aggregation.</p>
+                        <p><strong>Best Place to Use:</strong> Long-running tasks, email/SMS sending, image processing, order fulfillment, microservice communication.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Implement idempotent consumers (handle duplicates)</li>
+                            <li>Use dead letter queues for failed messages</li>
+                            <li>Set appropriate message TTL and retention</li>
+                            <li>Monitor queue depth and lag</li>
+                            <li>Implement retry logic with exponential backoff</li>
+                            <li>Use message acknowledgment properly</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// 1. RabbitMQ Producer Configuration
+@Configuration
+public class RabbitMQConfig {
+    
+    public static final String QUEUE_NAME = "order.queue";
+    public static final String EXCHANGE_NAME = "order.exchange";
+    public static final String ROUTING_KEY = "order.routing.key";
+    
+    @Bean
+    public Queue orderQueue() {
+        return QueueBuilder.durable(QUEUE_NAME)
+                         .withArgument("x-dead-letter-exchange", "dlx.exchange")
+                         .withArgument("x-message-ttl", 60000) // 60 seconds
+                         .build();
+    }
+    
+    @Bean
+    public DirectExchange exchange() {
+        return new DirectExchange(EXCHANGE_NAME);
+    }
+    
+    @Bean
+    public Binding binding() {
+        return BindingBuilder.bind(orderQueue())
+                           .to(exchange())
+                           .with(ROUTING_KEY);
+    }
+    
+    @Bean
+    public MessageConverter jsonMessageConverter() {
+        return new Jackson2JsonMessageConverter();
+    }
+}
+
+// 2. Message Producer
+@Service
+public class OrderProducer {
+    
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
+    
+    public void sendOrder(Order order) {
+        try {
+            rabbitTemplate.convertAndSend(
+                RabbitMQConfig.EXCHANGE_NAME,
+                RabbitMQConfig.ROUTING_KEY,
+                order,
+                message -> {
+                    message.getMessageProperties().setDeliveryMode(
+                        MessageDeliveryMode.PERSISTENT
+                    );
+                    message.getMessageProperties().setExpiration("60000");
+                    return message;
+                }
+            );
+            
+            log.info("Order sent to queue: {}", order.getId());
+            
+        } catch (AmqpException e) {
+            log.error("Failed to send order to queue", e);
+            throw new MessagingException("Failed to queue order", e);
+        }
+    }
+}
+
+// 3. Message Consumer
+@Service
+public class OrderConsumer {
+    
+    @Autowired
+    private OrderProcessingService orderService;
+    
+    @RabbitListener(queues = RabbitMQConfig.QUEUE_NAME)
+    public void consumeOrder(Order order, 
+                            @Header(AmqpHeaders.DELIVERY_TAG) long deliveryTag,
+                            Channel channel) {
+        try {
+            log.info("Received order: {}", order.getId());
+            
+            // Process order
+            orderService.processOrder(order);
+            
+            // Manually acknowledge
+            channel.basicAck(deliveryTag, false);
+            
+            log.info("Order processed successfully: {}", order.getId());
+            
+        } catch (Exception e) {
+            log.error("Error processing order: {}", order.getId(), e);
+            
+            try {
+                // Reject and requeue
+                channel.basicNack(deliveryTag, false, true);
+            } catch (IOException ioException) {
+                log.error("Failed to reject message", ioException);
+            }
+        }
+    }
+}
+
+// 4. Apache Kafka Producer
+@Configuration
+public class KafkaProducerConfig {
+    
+    @Value("${spring.kafka.bootstrap-servers}")
+    private String bootstrapServers;
+    
+    @Bean
+    public ProducerFactory<String, Order> producerFactory() {
+        Map<String, Object> config = new HashMap<>();
+        config.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        config.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, 
+                  StringSerializer.class);
+        config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, 
+                  JsonSerializer.class);
+        config.put(ProducerConfig.ACKS_CONFIG, "all");
+        config.put(ProducerConfig.RETRIES_CONFIG, 3);
+        config.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
+        
+        return new DefaultKafkaProducerFactory<>(config);
+    }
+    
+    @Bean
+    public KafkaTemplate<String, Order> kafkaTemplate() {
+        return new KafkaTemplate<>(producerFactory());
+    }
+}
+
+@Service
+public class KafkaOrderProducer {
+    
+    @Autowired
+    private KafkaTemplate<String, Order> kafkaTemplate;
+    
+    private static final String TOPIC = "orders";
+    
+    public void sendOrder(Order order) {
+        ListenableFuture<SendResult<String, Order>> future = 
+            kafkaTemplate.send(TOPIC, order.getId().toString(), order);
+        
+        future.addCallback(
+            result -> log.info("Order sent to Kafka: {}", order.getId()),
+            ex -> log.error("Failed to send order to Kafka", ex)
+        );
+    }
+}
+
+// 5. Kafka Consumer
+@Configuration
+public class KafkaConsumerConfig {
+    
+    @Value("${spring.kafka.bootstrap-servers}")
+    private String bootstrapServers;
+    
+    @Bean
+    public ConsumerFactory<String, Order> consumerFactory() {
+        Map<String, Object> config = new HashMap<>();
+        config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        config.put(ConsumerConfig.GROUP_ID_CONFIG, "order-processing-group");
+        config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, 
+                  StringDeserializer.class);
+        config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, 
+                  JsonDeserializer.class);
+        config.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
+        config.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
+        
+        return new DefaultKafkaConsumerFactory<>(config);
+    }
+    
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, Order> 
+           kafkaListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, Order> factory = 
+            new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(consumerFactory());
+        factory.getContainerProperties()
+              .setAckMode(ContainerProperties.AckMode.MANUAL);
+        return factory;
+    }
+}
+
+@Service
+public class KafkaOrderConsumer {
+    
+    @Autowired
+    private OrderProcessingService orderService;
+    
+    @KafkaListener(topics = "orders", groupId = "order-processing-group")
+    public void consumeOrder(ConsumerRecord<String, Order> record,
+                            Acknowledgment acknowledgment) {
+        try {
+            Order order = record.value();
+            log.info("Consumed order from Kafka: {}", order.getId());
+            
+            // Process order
+            orderService.processOrder(order);
+            
+            // Commit offset
+            acknowledgment.acknowledge();
+            
+        } catch (Exception e) {
+            log.error("Error processing Kafka message", e);
+            // Don't acknowledge - message will be reprocessed
+        }
+    }
+}
+
+// 6. Dead Letter Queue Configuration
+@Configuration
+public class DeadLetterQueueConfig {
+    
+    @Bean
+    public Queue deadLetterQueue() {
+        return QueueBuilder.durable("order.dlq").build();
+    }
+    
+    @Bean
+    public DirectExchange deadLetterExchange() {
+        return new DirectExchange("dlx.exchange");
+    }
+    
+    @Bean
+    public Binding deadLetterBinding() {
+        return BindingBuilder.bind(deadLetterQueue())
+                           .to(deadLetterExchange())
+                           .with("order.dlq.routing.key");
+    }
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Database Sharding -->
+                <div class="pattern" data-section="architectural">
+                    <div class="pattern-header" onclick="togglePattern(this)">
+                        <div>
+                            <h3>10. Database Sharding Pattern</h3>
+                            <span class="pattern-type">Architectural</span>
+                        </div>
+                        <span class="pattern-toggle">▼</span>
+                    </div>
+                    <div class="pattern-content">
+                    <p class="description">Horizontally partitions data across multiple databases for scalability and performance.</p>
+                    
+                    <div class="use-case">
+                        <strong>Use Case:</strong> Large-scale data storage, Horizontal scaling, Multi-tenant applications
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #2196f3;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📌 Interview Perspective</h4>
+                        <p><strong>Why Used?</strong> To overcome single database limitations, distribute load, improve query performance, and achieve horizontal scalability.</p>
+                        <p><strong>Where Used?</strong> Instagram (user data), Twitter (tweets), LinkedIn (profiles), any system with massive data growth.</p>
+                        <p><strong>Best Place to Use:</strong> When single database can't handle load, data grows beyond single server capacity, need geographic distribution.</p>
+                        <p><strong>Best Practices:</strong></p>
+                        <ul>
+                            <li>Choose appropriate shard key (even distribution, minimal hotspots)</li>
+                            <li>Use consistent hashing to minimize resharding</li>
+                            <li>Avoid cross-shard joins when possible</li>
+                            <li>Implement shard-aware routing logic</li>
+                            <li>Plan for shard rebalancing as data grows</li>
+                            <li>Monitor shard distribution and load</li>
+                        </ul>
+                    </div>
+
+                    <pre><code>// 1. Shard Manager Interface
+public interface ShardManager {
+    DataSource getShard(String shardKey);
+    List<DataSource> getAllShards();
+}
+
+// 2. Hash-Based Sharding Implementation
+@Component
+public class HashBasedShardManager implements ShardManager {
+    
+    private final List<DataSource> shards;
+    
+    public HashBasedShardManager(
+            @Qualifier("shard1") DataSource shard1,
+            @Qualifier("shard2") DataSource shard2,
+            @Qualifier("shard3") DataSource shard3) {
+        this.shards = Arrays.asList(shard1, shard2, shard3);
+    }
+    
+    @Override
+    public DataSource getShard(String shardKey) {
+        int hash = Math.abs(shardKey.hashCode());
+        int shardIndex = hash % shards.size();
+        return shards.get(shardIndex);
+    }
+    
+    @Override
+    public List<DataSource> getAllShards() {
+        return new ArrayList<>(shards);
+    }
+}
+
+// 3. Range-Based Sharding
+@Component
+public class RangeBasedShardManager implements ShardManager {
+    
+    private final Map<String, DataSource> shardMap;
+    
+    public RangeBasedShardManager(
+            @Qualifier("shard1") DataSource shard1,
+            @Qualifier("shard2") DataSource shard2,
+            @Qualifier("shard3") DataSource shard3) {
+        
+        shardMap = new HashMap<>();
+        shardMap.put("0-999999", shard1);
+        shardMap.put("1000000-1999999", shard2);
+        shardMap.put("2000000-2999999", shard3);
+    }
+    
+    @Override
+    public DataSource getShard(String userId) {
+        long id = Long.parseLong(userId);
+        
+        if (id < 1000000) {
+            return shardMap.get("0-999999");
+        } else if (id < 2000000) {
+            return shardMap.get("1000000-1999999");
+        } else {
+            return shardMap.get("2000000-2999999");
+        }
+    }
+    
+    @Override
+    public List<DataSource> getAllShards() {
+        return new ArrayList<>(shardMap.values());
+    }
+}
+
+// 4. User Repository with Sharding
+@Repository
+public class UserRepository {
+    
+    @Autowired
+    private ShardManager shardManager;
+    
+    @Autowired
+    private JdbcTemplate jdbcTemplatePrototype;
+    
+    public User findById(String userId) {
+        DataSource shard = shardManager.getShard(userId);
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(shard);
+        
+        String sql = "SELECT * FROM users WHERE id = ?";
+        
+        return jdbcTemplate.queryForObject(sql, 
+            new Object[]{userId},
+            (rs, rowNum) -> new User(
+                rs.getString("id"),
+                rs.getString("name"),
+                rs.getString("email")
+            )
+        );
+    }
+    
+    public void save(User user) {
+        DataSource shard = shardManager.getShard(user.getId());
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(shard);
+        
+        String sql = "INSERT INTO users (id, name, email) VALUES (?, ?, ?)";
+        jdbcTemplate.update(sql, user.getId(), user.getName(), user.getEmail());
+    }
+    
+    public void update(User user) {
+        DataSource shard = shardManager.getShard(user.getId());
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(shard);
+        
+        String sql = "UPDATE users SET name = ?, email = ? WHERE id = ?";
+        jdbcTemplate.update(sql, user.getName(), user.getEmail(), user.getId());
+    }
+    
+    // Querying across all shards
+    public List<User> findByEmail(String email) {
+        List<User> results = new ArrayList<>();
+        
+        for (DataSource shard : shardManager.getAllShards()) {
+            JdbcTemplate jdbcTemplate = new JdbcTemplate(shard);
+            String sql = "SELECT * FROM users WHERE email = ?";
+            
+            List<User> shardResults = jdbcTemplate.query(sql,
+                new Object[]{email},
+                (rs, rowNum) -> new User(
+                    rs.getString("id"),
+                    rs.getString("name"),
+                    rs.getString("email")
+                )
+            );
+            
+            results.addAll(shardResults);
+        }
+        
+        return results;
+    }
+}
+
+// 5. DataSource Configuration
+@Configuration
+public class ShardingConfiguration {
+    
+    @Bean(name = "shard1")
+    @ConfigurationProperties(prefix = "spring.datasource.shard1")
+    public DataSource shard1DataSource() {
+        return DataSourceBuilder.create().build();
+    }
+    
+    @Bean(name = "shard2")
+    @ConfigurationProperties(prefix = "spring.datasource.shard2")
+    public DataSource shard2DataSource() {
+        return DataSourceBuilder.create().build();
+    }
+    
+    @Bean(name = "shard3")
+    @ConfigurationProperties(prefix = "spring.datasource.shard3")
+    public DataSource shard3DataSource() {
+        return DataSourceBuilder.create().build();
+    }
+}
+
+// application.yml
+/*
+spring:
+  datasource:
+    shard1:
+      url: jdbc:mysql://shard1-server:3306/userdb1
+      username: user
+      password: pass
+    shard2:
+      url: jdbc:mysql://shard2-server:3306/userdb2
+      username: user
+      password: pass
+    shard3:
+      url: jdbc:mysql://shard3-server:3306/userdb3
+      username: user
+      password: pass
+*/
+
+// 6. Consistent Hashing for Better Distribution
+public class ConsistentHashShardManager implements ShardManager {
+    
+    private final TreeMap<Integer, DataSource> ring = new TreeMap<>();
+    private final int virtualNodes = 150;
+    
+    public ConsistentHashShardManager(List<DataSource> shards) {
+        for (int i = 0; i < shards.size(); i++) {
+            DataSource shard = shards.get(i);
+            
+            // Add virtual nodes for better distribution
+            for (int j = 0; j < virtualNodes; j++) {
+                String virtualNodeKey = "shard-" + i + "-vnode-" + j;
+                int hash = hashFunction(virtualNodeKey);
+                ring.put(hash, shard);
+            }
+        }
+    }
+    
+    @Override
+    public DataSource getShard(String shardKey) {
+        int hash = hashFunction(shardKey);
+        
+        // Find the nearest server in clockwise direction
+        Map.Entry<Integer, DataSource> entry = ring.ceilingEntry(hash);
+        
+        if (entry == null) {
+            entry = ring.firstEntry();
+        }
+        
+        return entry.getValue();
+    }
+    
+    private int hashFunction(String key) {
+        return Math.abs(key.hashCode());
+    }
+    
+    @Override
+    public List<DataSource> getAllShards() {
+        return new ArrayList<>(new HashSet<>(ring.values()));
+    }
+}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Summary Section -->
+            <section class="section">
+                <h2 class="section-title">📚 Quick Reference</h2>
+                
+                <div class="pattern">
+                    <h3>When to Use Which Pattern?</h3>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: #667eea; margin-bottom: 10px;">Creational Patterns</h4>
+                        <ul>
+                            <li><strong>Singleton:</strong> Need exactly one instance (DB connection, config)</li>
+                            <li><strong>Factory:</strong> Create objects without specifying exact class</li>
+                            <li><strong>Builder:</strong> Construct complex objects step-by-step</li>
+                            <li><strong>Prototype:</strong> Clone existing objects instead of creating new</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: #667eea; margin-bottom: 10px;">Structural Patterns</h4>
+                        <ul>
+                            <li><strong>Adapter:</strong> Make incompatible interfaces work together</li>
+                            <li><strong>Decorator:</strong> Add functionality without modifying code</li>
+                            <li><strong>Facade:</strong> Simplify complex subsystems</li>
+                            <li><strong>Proxy:</strong> Control access to objects (lazy loading, caching)</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: #667eea; margin-bottom: 10px;">Behavioral Patterns</h4>
+                        <ul>
+                            <li><strong>Observer:</strong> Notify multiple objects of state changes</li>
+                            <li><strong>Strategy:</strong> Switch between algorithms at runtime</li>
+                            <li><strong>Command:</strong> Encapsulate requests as objects (undo/redo)</li>
+                            <li><strong>State:</strong> Change behavior based on internal state</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: #667eea; margin-bottom: 10px;">Architectural Patterns</h4>
+                        <ul>
+                            <li><strong>Microservices:</strong> Break monolith into independent services</li>
+                            <li><strong>API Gateway:</strong> Single entry point for all clients</li>
+                            <li><strong>Circuit Breaker:</strong> Prevent cascading failures</li>
+                            <li><strong>CQRS:</strong> Separate read and write operations</li>
+                            <li><strong>Event Sourcing:</strong> Store state changes as events</li>
+                            <li><strong>Caching:</strong> Improve performance with in-memory storage</li>
+                            <li><strong>Load Balancing:</strong> Distribute traffic across servers</li>
+                            <li><strong>Rate Limiting:</strong> Control request rates</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>Design Patterns Guide - Quick Reference for Software Engineers</p>
+            <p>Created: 2026 | Happy Coding! 🚀</p>
+        </footer>
+    </div>
+
+    <script>
+        // Toggle individual pattern
+        function togglePattern(header) {
+            const pattern = header.parentElement;
+            pattern.classList.toggle('active');
+        }
+
+        // Expand all patterns in a section
+        function expandAll(section) {
+            const patterns = document.querySelectorAll(`[data-section="${section}"]`);
+            patterns.forEach(pattern => {
+                pattern.classList.add('active');
+            });
+        }
+
+        // Collapse all patterns in a section
+        function collapseAll(section) {
+            const patterns = document.querySelectorAll(`[data-section="${section}"]`);
+            patterns.forEach(pattern => {
+                pattern.classList.remove('active');
+            });
+        }
+
+        // Smooth scroll and highlight active nav
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetSection = document.getElementById(targetId);
+                
+                // Remove active class from all links
+                document.querySelectorAll('nav a').forEach(l => l.classList.remove('active'));
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Smooth scroll to section
+                targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Update active nav on scroll
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const sections = document.querySelectorAll('.section');
+                    const scrollPos = window.scrollY + 150;
+
+                    sections.forEach(section => {
+                        const sectionTop = section.offsetTop;
+                        const sectionHeight = section.offsetHeight;
+                        const sectionId = section.getAttribute('id');
+
+                        if (scrollPos >= sectionTop && scrollPos < sectionTop + sectionHeight) {
+                            document.querySelectorAll('nav a').forEach(link => {
+                                link.classList.remove('active');
+                                if (link.getAttribute('href') === `#${sectionId}`) {
+                                    link.classList.add('active');
+                                }
+                            });
+                        }
+                    });
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+
+        // Initialize - collapse all patterns on load
+        window.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.pattern').forEach(pattern => {
+                pattern.classList.remove('active');
+            });
+            
+            // Set first nav link as active
+            document.querySelector('nav a').classList.add('active');
+        });
+    </script>
+</body>
+</html>

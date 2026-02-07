@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Preparation Hub - EA Help Platform</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --dark-bg: #1e293b;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 50px;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: fadeInDown 0.8s ease;
+        }
+
+        header p {
+            font-size: 1.3em;
+            opacity: 0.95;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        header .subtitle {
+            font-size: 1.1em;
+            margin-top: 15px;
+            opacity: 0.9;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            animation: fadeIn 0.8s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            font-size: 1.05em;
+            line-height: 1.7;
+        }
+
+        .card ul {
+            list-style: none;
+            margin-bottom: 30px;
+            padding-left: 0;
+        }
+
+        .card ul li {
+            padding: 8px 0;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card ul li::before {
+            content: '✓';
+            color: var(--success-color);
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 35px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+        }
+
+        /* Stats Section */
+        .stats {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease;
+        }
+
+        .stats h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: var(--light-bg);
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            margin-top: 5px;
+            font-size: 0.95em;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            color: var(--text-secondary);
+        }
+
+        footer h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .badges {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: white;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            header p {
+                font-size: 1.1em;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .card {
+                padding: 30px 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .btn {
+                display: block;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-number {
+                font-size: 2em;
+            }
+        }
+
+        /* Decorative Elements */
+        .decoration {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .decoration-1 {
+            top: -150px;
+            left: -150px;
+        }
+
+        .decoration-2 {
+            bottom: -150px;
+            right: -150px;
+        }
+    </style>
+</head>
+<body>
+    <div class="decoration decoration-1"></div>
+    <div class="decoration decoration-2"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>📚 Interview Preparation Hub</h1>
+            <p>EA Help Platform - Java Microservices Architecture</p>
+            <div class="subtitle">Comprehensive guides for your technical interviews</div>
+        </header>
+
+        <!-- Cards Grid -->
+        <div class="cards-grid">
+            <!-- Card 1: Microservices Interview Prep -->
+            <div class="card">
+                <span class="card-icon">🚀</span>
+                <h2>Microservices Architecture</h2>
+                <p>Complete interview preparation covering 68+ microservices with real code examples, infrastructure details, and configurations.</p>
+                
+                <ul>
+                    <li>14 System Design Patterns</li>
+                    <li>67 Real Code Examples</li>
+                    <li>AWS Resources (SNS, SQS, S3)</li>
+                    <li>JVM Tuning & Performance</li>
+                    <li>Security & Authentication</li>
+                    <li>Distributed Tracing</li>
+                    <li>Interview Q&A Section</li>
+                </ul>
+
+                <a href="EA-Microservices-Interview-Prep.html" class="btn">
+                    Open Microservices Guide →
+                </a>
+            </div>
+
+            <!-- Card 2: Design Patterns -->
+            <div class="card">
+                <span class="card-icon">🎨</span>
+                <h2>Design Patterns Guide</h2>
+                <p>Deep dive into design patterns with detailed explanations, UML diagrams, and practical implementations.</p>
+                
+                <ul>
+                    <li>Creational Patterns</li>
+                    <li>Structural Patterns</li>
+                    <li>Behavioral Patterns</li>
+                    <li>UML Diagrams</li>
+                    <li>Best Practices</li>
+                    <li>Real-world Examples</li>
+                    <li>Interview Questions</li>
+                </ul>
+
+                <a href="design-patterns-guide.html" class="btn btn-secondary">
+                    Open Design Patterns →
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats">
+            <h2>📊 By The Numbers</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">68+</span>
+                    <div class="stat-label">Microservices</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">14</span>
+                    <div class="stat-label">Design Patterns</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">67</span>
+                    <div class="stat-label">Code Examples</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">56</span>
+                    <div class="stat-label">Redis Services</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">100%</span>
+                    <div class="stat-label">OpenTelemetry</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">95%</span>
+                    <div class="stat-label">Spring Boot 3.x</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <h3>🎯 Ready for Your Interview</h3>
+            <p>Comprehensive technical documentation covering architecture, patterns, and best practices</p>
+            <p style="margin-top: 15px;">
+                <strong>Analysis Date:</strong> February 7, 2026<br>
+                <strong>Repository:</strong> C:\Users\mnagoju\Mallesh\ea
+            </p>
+            
+            <div class="badges">
+                <span class="badge" style="background: #10b981;">Spring Boot 3.x</span>
+                <span class="badge" style="background: #3b82f6;">AWS SDK v2</span>
+                <span class="badge" style="background: #8b5cf6;">Java 17/21</span>
+                <span class="badge" style="background: #f59e0b;">OpenTelemetry</span>
+                <span class="badge" style="background: #ec4899;">Redis Cache</span>
+                <span class="badge" style="background: #06b6d4;">MySQL 8.x</span>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

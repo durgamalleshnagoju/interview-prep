@@ -1,0 +1,3403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EA Microservices Interview Prep - Comprehensive Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-color: #f8fafc;
+            --sidebar-bg: #1e293b;
+            --content-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --code-bg: #f1f5f9;
+            --sidebar-width: 280px;
+            --header-height: 60px;
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px;
+            margin-right: 1rem;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            border-radius: 2px;
+            transition: var(--transition-speed);
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--header-height));
+            background: var(--sidebar-bg);
+            padding: 1.5rem 0;
+            overflow-y: auto;
+            transition: transform var(--transition-speed);
+            z-index: 999;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+        }
+
+        .sidebar nav ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar nav ul li a {
+            display: block;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            transition: var(--transition-speed);
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar nav ul li a:hover,
+        .sidebar nav ul li a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--accent-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--header-height);
+            padding: 2rem;
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Section */
+        .section {
+            background: var(--content-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        /* Accordion */
+        .accordion {
+            margin: 1rem 0;
+        }
+
+        .accordion-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+            transition: var(--transition-speed);
+        }
+
+        .accordion-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .accordion-header {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: var(--transition-speed);
+        }
+
+        .accordion-header:hover {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+        }
+
+        .accordion-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .accordion-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: transform var(--transition-speed);
+        }
+
+        .accordion-item.active .accordion-icon {
+            transform: rotate(45deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height var(--transition-speed) ease-out;
+        }
+
+        .accordion-item.active .accordion-content {
+            max-height: 5000px;
+            transition: max-height var(--transition-speed) ease-in;
+        }
+
+        .accordion-body {
+            padding: 1.5rem 1.25rem;
+            background: white;
+        }
+
+        /* Code Blocks */
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+            position: relative;
+        }
+
+        code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .code-language {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .copy-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition-speed);
+        }
+
+        .copy-btn:hover {
+            background: var(--secondary-color);
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: var(--bg-color);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0.25rem;
+        }
+
+        .badge-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .badge-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .badge-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .badge-info {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+        }
+
+        li {
+            margin: 0.5rem 0;
+        }
+
+        /* Blockquote */
+        blockquote {
+            border-left: 4px solid var(--primary-color);
+            background: var(--code-bg);
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            font-style: italic;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .section {
+                padding: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 0 1rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .section {
+                padding: 1rem;
+            }
+
+            .accordion-header {
+                padding: 0.75rem 1rem;
+            }
+
+            .accordion-body {
+                padding: 1rem;
+            }
+        }
+
+        /* Utility Classes */
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mt-3 { margin-top: 1.5rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 1.5rem; }
+        .text-center { text-align: center; }
+        .font-bold { font-weight: 700; }
+
+        /* Back to Top Button */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: var(--transition-speed);
+            z-index: 998;
+        }
+
+        .back-to-top:hover {
+            background: var(--secondary-color);
+            transform: translateY(-3px);
+        }
+
+        .back-to-top.show {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <h1>EA Microservices Interview Prep Guide</h1>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <nav>
+            <ul>
+                <li><a href="#design-patterns" class="nav-link">Design Patterns</a></li>
+                <li><a href="#resources-inventory" class="nav-link">Resources Inventory</a></li>
+                <li><a href="#jvm-tuning" class="nav-link">JVM Tuning</a></li>
+                <li><a href="#dependencies" class="nav-link">Dependencies</a></li>
+                <li><a href="#executor-services" class="nav-link">Executor Services</a></li>
+                <li><a href="#security" class="nav-link">Security</a></li>
+                <li><a href="#swagger" class="nav-link">Swagger/OpenAPI</a></li>
+                <li><a href="#distributed-tracing" class="nav-link">Distributed Tracing</a></li>
+                <li><a href="#sentry" class="nav-link">Sentry</a></li>
+                <li><a href="#exception-handling" class="nav-link">Exception Handling</a></li>
+                <li><a href="#interview-qa" class="nav-link">Interview Q&A</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Section 1: Design Patterns -->
+            <section id="design-patterns" class="section">
+                <h2 class="section-title">1. Design Patterns</h2>
+                <p class="mb-3"><strong>Total Services Analyzed:</strong> 68 | <strong>Total Patterns Found:</strong> 14 | <strong>Total Examples:</strong> 67</p>
+                
+                <div class="accordion">
+                    <!-- Adapter Pattern -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>1.1 Adapter Pattern</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Description:</strong> Converts the interface of a class into another interface clients expect, enabling incompatible interfaces to work together.</p>
+                                <p class="mt-2"><span class="badge badge-info">Total Implementations: 5</span></p>
+                                
+                                <h4 class="mt-3 mb-2">Example 1: Salesforce Adapter (ihi-service)</h4>
+                                <pre><code class="language-java">@Component
+@SuppressWarnings("unchecked")
+public class SalesforceAdapterImpl implements SalesforceAdapter {
+    protected static final Logger LOGGER = LoggerFactory.getLogger(SalesforceAdapterImpl.class);
+    
+    @Autowired
+    SalesforceService salesforceService;
+    
+    private final Gson gson = new Gson();
+    private final ObjectMapper mapper = new ObjectMapper();
+    
+    @Override
+    @Cacheable(value = ContactUsConstants.CHANNELS, 
+               key = "#request.getProduct() + '_' + #request.getLocale()+ '_' + #request.getPlatform()+ '_' + #request.getActionableIntent()", 
+               cacheManager = CacheConstants.CACHE_2_MINUTES, 
+               condition = "#request.getCaseId() == null")
+    public ChannelConfigResponse getChannelConfiguration(String hSessionId, 
+                                                         HelpOptionsRequest request, 
+                                                         String channelName) 
+            throws SalesforceConnectorException {
+        HttpEntity&lt;Object&gt; responseObject = salesforceService.postSalesforceConfiguration(
+            buildSalesforceRequest(request, channelName), 
+            "cmd=PostIHIChannelConfigurations", 
+            hSessionId);
+        
+        mapper.enable(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT);
+        GenericSalesforceResponse&lt;Object&gt; apiResponse = mapper.convertValue(
+            responseObject.getBody(), GenericSalesforceResponse.class);
+        
+        LOGGER.info("SalesforceResponse for getChannelConfiguration Status: {}", 
+                   apiResponse.getStatus());
+        
+        if (apiResponse.getStatus().equals(ContactUsConstants.ERROR)) {
+            SalesforceErrors error = mapper.convertValue(apiResponse.getError(), 
+                                                        SalesforceErrors.class);
+            LOGGER.error("getChannelConfiguration error: {}", error.getMessage());
+            throw new SalesforceConnectorException(error.getErrorCode(), 
+                                                  error.getMessage(), 
+                                                  error.getMessage());
+        }
+        
+        return mapper.convertValue(apiResponse.getData(), ChannelConfigResponse.class);
+    }
+}</code></pre>
+                                <p class="mt-2"><strong>Key Features:</strong></p>
+                                <ul>
+                                    <li>Transforms external Salesforce data structures to internal DTOs</li>
+                                    <li>Adds caching layer with @Cacheable</li>
+                                    <li>Handles error mapping and exception translation</li>
+                                    <li>Uses ObjectMapper for JSON deserialization</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BFF Pattern -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>1.2 BFF (Backend for Frontend) Pattern</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Description:</strong> Aggregates and transforms data from multiple backend services for specific frontend clients.</p>
+                                <p class="mt-2"><span class="badge badge-info">Total Implementations: 3</span></p>
+                                
+                                <h4 class="mt-3 mb-2">Example: Search BFF Multi-Service Aggregation</h4>
+                                <pre><code class="language-java">public BffSearchInitiationResult getSearchInitiation(String locale, 
+                                                                     String category, 
+                                                                     String query, 
+                                                                     String modelId) {
+    // 1. Calls SEARCH_CLIENT for type-ahead suggestions
+    CoreResponse&lt;List&lt;SearchTypeHeadResults&gt;&gt; coreResponse = restClientSvc.get(
+        SEARCH_CLIENT.getName(),
+        uriBuilder -> uriBuilder.path(searchClientConfig.getTypeHeadPath())
+                                .queryParams(map).build(),
+        searchRef, 
+        Map.of(REQUESTOR_ID_PARAM, SEARCH_BFF));
+    
+    List&lt;SearchTypeHeadResults&gt; searchTypeHeadResults = coreResponse.getResponse()
+                                                           .stream()
+                                                           .limit(DEFAULT_SEARCH_LIMIT)
+                                                           .toList();
+    
+    // 2. Calls backend for search results
+    SearchResultsPage searchResultsPage = searchHelper.processSearchResultsPage(
+        searchRequest, restClientSvc, searchClientConfig);
+    
+    // 3. Calls CONTENT_PUBLIC_CLIENT for app labels
+    Map&lt;String, String&gt; appLabels = appLabelsService.getAppLabels(
+        contentfulLanguage, 
+        BooleanUtils.isTrue(false),
+        CmsMicrocopy.TITLES, 
+        CONTENT_PUBLIC_CLIENT.getName(),
+        contentPublicConfig.getMicrocopyPath());
+    
+    // Aggregates and transforms all 3 sources
+    return searchInitiationMapper.map(searchTypeHeadResults, 
+                                     searchResultsPage, 
+                                     appLabels);
+}</code></pre>
+                                <p class="mt-2"><strong>Key Features:</strong></p>
+                                <ul>
+                                    <li>Aggregates data from 3 different backend services</li>
+                                    <li>Transforms and combines data for frontend needs</li>
+                                    <li>Reduces frontend complexity and network calls</li>
+                                    <li>Service composition layer</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event-Driven Pattern -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>1.3 Event-Driven Architecture Pattern</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Description:</strong> Decouples services through asynchronous event publishing and consumption.</p>
+                                <p class="mt-2"><span class="badge badge-info">Total Implementations: 6</span></p>
+                                
+                                <h4 class="mt-3 mb-2">Example: ApplicationEventPublisher Pattern (connect)</h4>
+                                <pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class FanNeedServiceImpl implements FanNeedService {
+    private final ApplicationEventPublisher applicationEventPublisher;
+    private final FanNeedMappingRepo fanNeedMappingRepo;
+
+    public FanNeedMappingDto saveFanNeedMapping(String fanNeedInternalName, 
+                                                String categoryInternalName, 
+                                                String subCategoryInternalName) {
+        FanNeedMapping fanNeedMapping = FanNeedMapping.builder()
+                .fanNeed(commons.getFanNeed(fanNeedInternalName))
+                .category(commons.getCategory(categoryInternalName))
+                .subCategory(commons.getSubcategory(subCategoryInternalName))
+                .build();
+        
+        fanNeedMappingRepo.save(fanNeedMapping);
+        
+        // Publish event for skill configuration update
+        applicationEventPublisher.publishEvent(
+            SkillConfigUpdateEvent.builder()
+                    .category(categoryInternalName)
+                    .subCategory(subCategoryInternalName)
+                    .build());
+        
+        return fanNeedMapping.toDto();
+    }
+
+    public FanNeedDto updateFanNeed(String internalName, FanNeedDto fanNeedDto) {
+        FanNeed fanNeed = commons.getFanNeed(internalName);
+        mapper.map(fanNeedDto, fanNeed);
+        fanNeedRepo.save(fanNeed);
+        
+        // Publish generic update event
+        applicationEventPublisher.publishEvent(
+            UpdateEvent.&lt;FanNeed&gt;builder()
+                .entity(fanNeed)
+                .type(SnsMessageType.FAN_NEED)
+                .build());
+        
+        return fanNeed.toDto();
+    }
+}</code></pre>
+                                <p class="mt-2"><strong>Key Features:</strong></p>
+                                <ul>
+                                    <li>Publishes domain events after entity operations</li>
+                                    <li>Decouples business logic from side effects</li>
+                                    <li>Enables async processing of updates</li>
+                                    <li>Type-safe event objects</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Circuit Breaker Pattern -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>1.4 Circuit Breaker / Retry Pattern</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Description:</strong> Prevents cascading failures by temporarily blocking requests to failing services.</p>
+                                <p class="mt-2"><span class="badge badge-info">Total Implementations: 4</span></p>
+                                
+                                <h4 class="mt-3 mb-2">Example: Resilience4j Circuit Breaker</h4>
+                                <pre><code class="language-java">@Service
+public class ExternalServiceClient {
+    
+    @CircuitBreaker(name = "externalService", fallbackMethod = "fallbackResponse")
+    @Retry(name = "externalService", fallbackMethod = "fallbackResponse")
+    public ResponseEntity&lt;String&gt; callExternalService() {
+        // Call to external service
+        return restTemplate.getForEntity(externalServiceUrl, String.class);
+    }
+    
+    public ResponseEntity&lt;String&gt; fallbackResponse(Exception e) {
+        return ResponseEntity.ok("Fallback response");
+    }
+}</code></pre>
+                                <p class="mt-2"><strong>Configuration Example:</strong></p>
+                                <pre><code class="language-yaml">resilience4j:
+  circuitbreaker:
+    instances:
+      externalService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+  retry:
+    instances:
+      externalService:
+        maxAttempts: 3
+        waitDuration: 1s</code></pre>
+                                <p class="mt-2"><strong>Key Features:</strong></p>
+                                <ul>
+                                    <li>Automatic failure detection and recovery</li>
+                                    <li>Fallback methods for degraded functionality</li>
+                                    <li>Configurable retry strategies</li>
+                                    <li>Health indicator integration</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Repository Pattern -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>1.5 Repository Pattern</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Description:</strong> Abstracts data layer and provides a collection-like interface for accessing domain objects.</p>
+                                <p class="mt-2"><span class="badge badge-info">Total Implementations: 50+</span></p>
+                                
+                                <h4 class="mt-3 mb-2">Example: JPA Repository</h4>
+                                <pre><code class="language-java">@Repository
+public interface ProductRepository extends JpaRepository&lt;Product, Long&gt; {
+    
+    Optional&lt;Product&gt; findByInternalName(String internalName);
+    
+    List&lt;Product&gt; findByStatus(ProductStatus status);
+    
+    @Query("SELECT p FROM Product p WHERE p.category = :category AND p.status = 'ACTIVE'")
+    List&lt;Product&gt; findActiveProdrictsByCategory(@Param("category") String category);
+    
+    @Modifying
+    @Query("UPDATE Product p SET p.status = :status WHERE p.id = :id")
+    int updateProductStatus(@Param("id") Long id, @Param("status") ProductStatus status);
+}</code></pre>
+                                <p class="mt-2"><strong>Key Features:</strong></p>
+                                <ul>
+                                    <li>Decouples business logic from data access</li>
+                                    <li>Provides CRUD operations out of the box</li>
+                                    <li>Custom query methods using method names or @Query</li>
+                                    <li>Transaction management</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Factory/Builder Pattern -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>1.6 Factory / Builder Pattern</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Description:</strong> Provides object creation mechanisms that increase flexibility and reusability.</p>
+                                <p class="mt-2"><span class="badge badge-info">Total Implementations: 8</span></p>
+                                
+                                <h4 class="mt-3 mb-2">Example: Builder Pattern with Lombok</h4>
+                                <pre><code class="language-java">@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Product {
+    private Long id;
+    private String internalName;
+    private String displayName;
+    private ProductStatus status;
+    private List&lt;Platform&gt; platforms;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+}
+
+// Usage
+Product product = Product.builder()
+    .internalName("fifa-23")
+    .displayName("FIFA 23")
+    .status(ProductStatus.ACTIVE)
+    .platforms(Arrays.asList(Platform.PC, Platform.PS5))
+    .createdAt(LocalDateTime.now())
+    .build();</code></pre>
+                                <p class="mt-2"><strong>Key Features:</strong></p>
+                                <ul>
+                                    <li>Fluent API for object construction</li>
+                                    <li>Handles optional parameters elegantly</li>
+                                    <li>Immutable objects when combined with @Value</li>
+                                    <li>Reduces constructor complexity</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Strategy Pattern -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>1.7 Strategy Pattern</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Description:</strong> Defines a family of algorithms, encapsulates each one, and makes them interchangeable.</p>
+                                <p class="mt-2"><span class="badge badge-info">Total Implementations: 6</span></p>
+                                
+                                <h4 class="mt-3 mb-2">Example: Payment Strategy</h4>
+                                <pre><code class="language-java">public interface PaymentStrategy {
+    PaymentResult processPayment(PaymentRequest request);
+}
+
+@Service
+public class CreditCardPaymentStrategy implements PaymentStrategy {
+    @Override
+    public PaymentResult processPayment(PaymentRequest request) {
+        // Credit card processing logic
+    }
+}
+
+@Service
+public class PayPalPaymentStrategy implements PaymentStrategy {
+    @Override
+    public PaymentResult processPayment(PaymentRequest request) {
+        // PayPal processing logic
+    }
+}
+
+@Service
+public class PaymentService {
+    private final Map&lt;PaymentType, PaymentStrategy&gt; strategies;
+    
+    public PaymentService(List&lt;PaymentStrategy&gt; strategyList) {
+        this.strategies = strategyList.stream()
+            .collect(Collectors.toMap(
+                s -> s.getType(),
+                Function.identity()
+            ));
+    }
+    
+    public PaymentResult process(PaymentRequest request) {
+        PaymentStrategy strategy = strategies.get(request.getPaymentType());
+        return strategy.processPayment(request);
+    }
+}</code></pre>
+                                <p class="mt-2"><strong>Key Features:</strong></p>
+                                <ul>
+                                    <li>Runtime algorithm selection</li>
+                                    <li>Open/Closed Principle compliance</li>
+                                    <li>Easy to add new strategies</li>
+                                    <li>Clean separation of concerns</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Observer Pattern -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>1.8 Observer Pattern (Event Listeners)</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Description:</strong> Defines one-to-many dependency where state changes notify all dependents.</p>
+                                <p class="mt-2"><span class="badge badge-info">Total Implementations: Multiple across services</span></p>
+                                
+                                <h4 class="mt-3 mb-2">Example: Transactional Event Listener</h4>
+                                <pre><code class="language-java">@Component
+@RequiredArgsConstructor
+@Slf4j
+public class EntityUpdateEventHandler {
+    private final SnsMessagePublisher snsMessagePublisher;
+    private final ChatService chatService;
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleEvent(UpdateEvent&lt;?&gt; event) {
+        if (event.getEntity() instanceof FanNeed fanNeed) {
+            snsMessagePublisher.publishMessage(fanNeed.getInternalName(), 
+                                              event.getType());
+        } else if (event.getEntity() instanceof Product product) {
+            snsMessagePublisher.publishMessage(product.getInternalName(), 
+                                              event.getType());
+        } else if (event.getEntity() instanceof Platform platform) {
+            snsMessagePublisher.publishMessage(platform.getInternalName(), 
+                                              event.getType());
+        }
+    }
+
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void saveChatSkillConfigs(SkillConfigUpdateEvent event) {
+        chatService.saveChatConfigurations(event.getCategory(), 
+                                          event.getSubCategory());
+    }
+}</code></pre>
+                                <p class="mt-2"><strong>Key Features:</strong></p>
+                                <ul>
+                                    <li>Executes after transaction commit</li>
+                                    <li>Async processing with @Async</li>
+                                    <li>Type-based event routing</li>
+                                    <li>Loose coupling between publisher and subscribers</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Section 2: Resources Inventory -->
+            <section id="resources-inventory" class="section">
+                <h2 class="section-title">2. Resources Inventory</h2>
+                <p class="mb-3"><strong>Total Services Analyzed:</strong> 70+ | <strong>Analysis Date:</strong> February 7, 2026</p>
+                
+                <div class="accordion">
+                    <!-- Databases -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>2.1 Databases</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Primary Database:</strong> MySQL 8 with HikariCP connection pooling</p>
+                                
+                                <h4 class="mt-3">Database Configuration Summary</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Service Name</th>
+                                            <th>Database Type</th>
+                                            <th>Database Name</th>
+                                            <th>Environment</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>search</td>
+                                            <td>MySQL</td>
+                                            <td>search</td>
+                                            <td>Local</td>
+                                        </tr>
+                                        <tr>
+                                            <td>forums</td>
+                                            <td>MySQL</td>
+                                            <td>forums_local</td>
+                                            <td>Local</td>
+                                        </tr>
+                                        <tr>
+                                            <td>phone</td>
+                                            <td>MySQL</td>
+                                            <td>phone</td>
+                                            <td>Local</td>
+                                        </tr>
+                                        <tr>
+                                            <td>translate</td>
+                                            <td>MySQL</td>
+                                            <td>translate</td>
+                                            <td>Local</td>
+                                        </tr>
+                                        <tr>
+                                            <td>chat</td>
+                                            <td>MySQL</td>
+                                            <td>chat_dev</td>
+                                            <td>Local</td>
+                                        </tr>
+                                        <tr>
+                                            <td>connect</td>
+                                            <td>MySQL</td>
+                                            <td>connect_new</td>
+                                            <td>Local</td>
+                                        </tr>
+                                        <tr>
+                                            <td>player-match-insights</td>
+                                            <td>MySQL</td>
+                                            <td>orion_orbit_qa</td>
+                                            <td>AWS RDS (PreProd)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>rate-limiter</td>
+                                            <td>H2 (In-Memory)</td>
+                                            <td>testdb</td>
+                                            <td>Test</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">Database Features</h4>
+                                <ul>
+                                    <li><strong>JPA/Hibernate:</strong> MySQL8Dialect configured</li>
+                                    <li><strong>Connection Pooling:</strong> HikariCP (Spring Boot default)</li>
+                                    <li><strong>Credentials:</strong> AWS Secrets Manager for production</li>
+                                    <li><strong>Migration:</strong> Flyway/Liquibase (various services)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Redis Cache -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>2.2 Redis Cache</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Total Services Using Redis:</strong> 56 services</p>
+                                <p><span class="badge badge-success">Primary Client: Lettuce</span> <span class="badge badge-warning">Legacy: Jedis (2 services)</span></p>
+                                
+                                <h4 class="mt-3">Redis Configuration Patterns</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Client</th>
+                                            <th>TTL Configuration</th>
+                                            <th>Usage Purpose</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>content-public</td>
+                                            <td>Lettuce</td>
+                                            <td>${redis.ttl}</td>
+                                            <td>Public content caching</td>
+                                        </tr>
+                                        <tr>
+                                            <td>connect-bff</td>
+                                            <td>Lettuce</td>
+                                            <td>${redis.ttl}</td>
+                                            <td>BFF response caching</td>
+                                        </tr>
+                                        <tr>
+                                            <td>ihi-service</td>
+                                            <td>Jedis</td>
+                                            <td>2min-24h (5 managers)</td>
+                                            <td>Multi-tier caching</td>
+                                        </tr>
+                                        <tr>
+                                            <td>rate-limiter</td>
+                                            <td>Lettuce</td>
+                                            <td>${redis.ttl}</td>
+                                            <td>Rate limit tracking (MASTER)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>identity</td>
+                                            <td>Lettuce</td>
+                                            <td>${identity.redis.ttl}</td>
+                                            <td>Identity token caching</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">Key Configuration Details</h4>
+                                <ul>
+                                    <li><strong>Default Port:</strong> 6379</li>
+                                    <li><strong>Read Strategy:</strong> ReadFrom.ANY (most services), ReadFrom.MASTER (rate-limiter)</li>
+                                    <li><strong>Serialization:</strong> Jackson JSON (most), Java serialization (some), String (content-purge)</li>
+                                    <li><strong>TTL Range:</strong> 2 minutes to 24 hours</li>
+                                    <li><strong>Cache Managers:</strong> Multiple per service with different TTLs (5min, 1h, 2h, 24h)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AWS Services -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>2.3 AWS Services</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>AWS SNS (Simple Notification Service)</h4>
+                                <table class="mb-3">
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Topic ARN</th>
+                                            <th>Purpose</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>connect</td>
+                                            <td>${aws.sns.topic.arn}</td>
+                                            <td>Connect event publishing</td>
+                                        </tr>
+                                        <tr>
+                                            <td>forums-firehose</td>
+                                            <td>arn:aws:sns:us-east-1:141139355131:eait-plex-forums-firehose-events-dev</td>
+                                            <td>Forum event publishing (DEV)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>forums-moderation</td>
+                                            <td>Same as firehose</td>
+                                            <td>Subscriber to forum events</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4>AWS SQS (Simple Queue Service)</h4>
+                                <table class="mb-3">
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Queue Purpose</th>
+                                            <th>SDK Version</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>crm-core</td>
+                                            <td>Case queue processing</td>
+                                            <td>v2.25.0</td>
+                                        </tr>
+                                        <tr>
+                                            <td>content-event-handler</td>
+                                            <td>Content events (Lambda)</td>
+                                            <td>Lambda runtime</td>
+                                        </tr>
+                                        <tr>
+                                            <td>forums-events-store</td>
+                                            <td>Forum event storage</td>
+                                            <td>v2.31.38</td>
+                                        </tr>
+                                        <tr>
+                                            <td>phone/phone2</td>
+                                            <td>Phone queue processing</td>
+                                            <td>v2.28.6</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4>AWS S3 (Simple Storage Service)</h4>
+                                <table class="mb-3">
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Purpose</th>
+                                            <th>SDK Version</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>forums-events-store</td>
+                                            <td>Forum event persistence</td>
+                                            <td>v2.31.38</td>
+                                        </tr>
+                                        <tr>
+                                            <td>forums-moderation</td>
+                                            <td>Image moderation storage</td>
+                                            <td>v2.31.25</td>
+                                        </tr>
+                                        <tr>
+                                            <td>customer-care</td>
+                                            <td>Case file uploads</td>
+                                            <td>v2.20.0 BOM</td>
+                                        </tr>
+                                        <tr>
+                                            <td>my-cases</td>
+                                            <td>Case file uploads</td>
+                                            <td>v2.20.0 BOM</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4>AWS Lambda Functions</h4>
+                                <ul>
+                                    <li><strong>content-event-handler:</strong> SQS-triggered content processing</li>
+                                    <li><strong>label-studio-handler:</strong> S3-triggered data processing</li>
+                                    <li><strong>translate-handler:</strong> SQS-triggered translation tasks</li>
+                                    <li><strong>community-posts-handler:</strong> S3/SNS-triggered post processing</li>
+                                </ul>
+                                
+                                <h4>AWS Secrets Manager</h4>
+                                <p><strong>Services Using:</strong> 70+ (Nearly all services)</p>
+                                <p><strong>Secret Path Patterns:</strong></p>
+                                <ul>
+                                    <li><code>orion/all/services</code> - Shared across all environments</li>
+                                    <li><code>orion/{env}/services/{service}</code> - Environment-specific</li>
+                                    <li><code>help-bff/all/adapters/{adapter}</code> - BFF adapters</li>
+                                    <li><code>orion/all/cms/contentful</code> - CMS configurations</li>
+                                </ul>
+                                
+                                <h4>Other AWS Services</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>AWS Resource</th>
+                                            <th>Purpose</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>AWS Connect</td>
+                                            <td>Contact Center</td>
+                                            <td>Phone/IHI services</td>
+                                        </tr>
+                                        <tr>
+                                            <td>AWS Pinpoint</td>
+                                            <td>SMS/Email</td>
+                                            <td>Phone notifications</td>
+                                        </tr>
+                                        <tr>
+                                            <td>AWS Bedrock</td>
+                                            <td>AI/ML Inference</td>
+                                            <td>Search service</td>
+                                        </tr>
+                                        <tr>
+                                            <td>AWS KMS</td>
+                                            <td>Key Management</td>
+                                            <td>Encryption</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OpenSearch -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>2.4 OpenSearch / Elasticsearch</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Total Services Using OpenSearch:</strong> 11</p>
+                                
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Client Version</th>
+                                            <th>Purpose</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>search</td>
+                                            <td>Java Client v3.1.0</td>
+                                            <td>Content search</td>
+                                        </tr>
+                                        <tr>
+                                            <td>player-assets</td>
+                                            <td>Java Client v2.17.0</td>
+                                            <td>Product catalog search</td>
+                                        </tr>
+                                        <tr>
+                                            <td>player-match-insights</td>
+                                            <td>Java Client v2.17.0</td>
+                                            <td>Match insights search</td>
+                                        </tr>
+                                        <tr>
+                                            <td>forums-nudging</td>
+                                            <td>Java Client v2.17.0</td>
+                                            <td>Forums search/analytics</td>
+                                        </tr>
+                                        <tr>
+                                            <td>wms-self-service</td>
+                                            <td>Java Client v2.17.0</td>
+                                            <td>WMS catalog search</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">OpenSearch Configuration</h4>
+                                <ul>
+                                    <li><strong>Transport:</strong> AWS SDK v2 Transport (AwsSdk2Transport)</li>
+                                    <li><strong>Authentication:</strong> DefaultCredentialsProvider (IAM roles)</li>
+                                    <li><strong>Region:</strong> us-east-1</li>
+                                    <li><strong>Connection Timeout:</strong> 60000ms</li>
+                                    <li><strong>Max Connections:</strong> 100</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Index Naming Patterns</h4>
+                                <ul>
+                                    <li><strong>Product Catalog:</strong> <code>cgdi-catalog[-{env}]-{product}-{type}[-{platform}][-{modeType}]</code></li>
+                                    <li><strong>PIN Indices:</strong> <code>ceit-pin-pre-production-*</code></li>
+                                    <li><strong>Forums:</strong> <code>forums-*</code></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- External Integrations -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>2.5 External Integrations</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Contentful CMS</h4>
+                                <table class="mb-3">
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>API Type</th>
+                                            <th>Purpose</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>content-public</td>
+                                            <td>GraphQL API</td>
+                                            <td>Public content retrieval</td>
+                                        </tr>
+                                        <tr>
+                                            <td>content-private</td>
+                                            <td>GraphQL API</td>
+                                            <td>Private content retrieval</td>
+                                        </tr>
+                                        <tr>
+                                            <td>content-management</td>
+                                            <td>Management API</td>
+                                            <td>Content CRUD operations</td>
+                                        </tr>
+                                        <tr>
+                                            <td>content-translation</td>
+                                            <td>Management API</td>
+                                            <td>Content translation</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4>Khoros Community Platform</h4>
+                                <ul>
+                                    <li><strong>khoros-proxy:</strong> REST API Proxy</li>
+                                    <li><strong>forums:</strong> Community API integration</li>
+                                    <li><strong>forums-text-moderation:</strong> Moderation API</li>
+                                    <li><strong>forums-moderation:</strong> Moderation workflows</li>
+                                </ul>
+                                
+                                <h4>Salesforce CRM</h4>
+                                <ul>
+                                    <li><strong>crm-core:</strong> Salesforce API integration</li>
+                                    <li><strong>crm-adapter:</strong> CRM integration layer</li>
+                                    <li><strong>account-security:</strong> Account security via CRM</li>
+                                    <li><strong>wms-self-service:</strong> WMS CRM integration</li>
+                                </ul>
+                                
+                                <h4>Other Integrations</h4>
+                                <ul>
+                                    <li><strong>EADP (EA Digital Platform):</strong> Authentication and platform services</li>
+                                    <li><strong>Identity Services:</strong> OAuth/JWT token management</li>
+                                    <li><strong>SurveyGizmo:</strong> Survey integration (connect service)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Section 3: JVM Tuning -->
+            <section id="jvm-tuning" class="section">
+                <h2 class="section-title">3. JVM Tuning Configurations</h2>
+                
+                <div class="accordion">
+                    <!-- Standard JVM Settings -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>3.1 Common JVM Settings</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Applied To:</strong> All services via helm-common-config</p>
+                                
+                                <h4 class="mt-3">Standard Configuration</h4>
+                                <pre><code class="language-yaml">parameters:
+  jvmOptions: -Xms512m -Xmx1024m
+  jvmTuning: -XX:+UseG1GC -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:MaxGCPauseMillis=200</code></pre>
+                                
+                                <h4 class="mt-3">Parameter Explanation</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th>Value</th>
+                                            <th>Purpose</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>-Xms</td>
+                                            <td>512m</td>
+                                            <td>Initial heap size</td>
+                                        </tr>
+                                        <tr>
+                                            <td>-Xmx</td>
+                                            <td>1024m</td>
+                                            <td>Maximum heap size</td>
+                                        </tr>
+                                        <tr>
+                                            <td>-XX:+UseG1GC</td>
+                                            <td>Enabled</td>
+                                            <td>Use G1 Garbage Collector</td>
+                                        </tr>
+                                        <tr>
+                                            <td>-XX:+UseStringDeduplication</td>
+                                            <td>Enabled</td>
+                                            <td>Reduce memory footprint for duplicate strings</td>
+                                        </tr>
+                                        <tr>
+                                            <td>-XX:+ParallelRefProcEnabled</td>
+                                            <td>Enabled</td>
+                                            <td>Parallel reference processing</td>
+                                        </tr>
+                                        <tr>
+                                            <td>-XX:+DisableExplicitGC</td>
+                                            <td>Enabled</td>
+                                            <td>Ignore System.gc() calls</td>
+                                        </tr>
+                                        <tr>
+                                            <td>-XX:+AlwaysPreTouch</td>
+                                            <td>Enabled</td>
+                                            <td>Pre-touch heap memory at startup</td>
+                                        </tr>
+                                        <tr>
+                                            <td>-XX:MaxGCPauseMillis</td>
+                                            <td>200</td>
+                                            <td>Target max GC pause time (ms)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Production JVM Settings -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>3.2 Production-Specific JVM Settings (3GB Heap)</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Configuration:</strong> -Xms512m -Xmx3072m</p>
+                                <p><strong>Applied To High-Load Services:</strong></p>
+                                
+                                <div class="mb-3">
+                                    <span class="badge badge-success">translate</span>
+                                    <span class="badge badge-success">search</span>
+                                    <span class="badge badge-success">positive-play</span>
+                                    <span class="badge badge-success">player-risk-score</span>
+                                    <span class="badge badge-success">player-history</span>
+                                    <span class="badge badge-success">orion-orbit</span>
+                                    <span class="badge badge-success">community</span>
+                                    <span class="badge badge-success">phone</span>
+                                    <span class="badge badge-success">identity</span>
+                                    <span class="badge badge-success">forums-moderation</span>
+                                    <span class="badge badge-success">fan-need-agent</span>
+                                    <span class="badge badge-success">entitlement</span>
+                                    <span class="badge badge-success">connect</span>
+                                    <span class="badge badge-success">commerce</span>
+                                    <span class="badge badge-success">chat</span>
+                                    <span class="badge badge-success">catalog</span>
+                                    <span class="badge badge-success">account-security</span>
+                                </div>
+                                
+                                <h4 class="mt-3">Why Larger Heap?</h4>
+                                <ul>
+                                    <li>Higher throughput requirements</li>
+                                    <li>Large in-memory caches</li>
+                                    <li>Complex data processing</li>
+                                    <li>Multiple concurrent requests</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alternative GC Options -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>3.3 Alternative JVM Configurations</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Container-Aware Configuration (Commented in LT Environment)</h4>
+                                <pre><code class="language-yaml">JAVA_OPTIONS: '-Dspring.profiles.active="${SPRING_PROFILES_ACTIVE}" -Xms1g -Xmx3g -XX:MaxRAMPercentage=75 -XX:ActiveProcessorCount=2 -XX:+UseSerialGC'</code></pre>
+                                
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th>Value</th>
+                                            <th>Purpose</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>-XX:MaxRAMPercentage</td>
+                                            <td>75</td>
+                                            <td>Container-aware memory allocation (75% of available RAM)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>-XX:ActiveProcessorCount</td>
+                                            <td>2</td>
+                                            <td>CPU throttling for containerized environments</td>
+                                        </tr>
+                                        <tr>
+                                            <td>-XX:+UseSerialGC</td>
+                                            <td>Enabled</td>
+                                            <td>Serial GC for smaller heaps (alternative to G1GC)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">GC Algorithm Comparison</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>GC Type</th>
+                                            <th>Best For</th>
+                                            <th>Trade-offs</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>G1GC</td>
+                                            <td>Large heaps (>4GB), predictable pause times</td>
+                                            <td>More CPU overhead, complex tuning</td>
+                                        </tr>
+                                        <tr>
+                                            <td>SerialGC</td>
+                                            <td>Small heaps (<1GB), single-threaded apps</td>
+                                            <td>Stop-the-world pauses, no parallelism</td>
+                                        </tr>
+                                        <tr>
+                                            <td>ParallelGC</td>
+                                            <td>High throughput, batch processing</td>
+                                            <td>Long pause times</td>
+                                        </tr>
+                                        <tr>
+                                            <td>ZGC</td>
+                                            <td>Very large heaps (>100GB), ultra-low latency</td>
+                                            <td>Requires Java 15+, more memory overhead</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Dependencies -->
+            <section id="dependencies" class="section">
+                <h2 class="section-title">4. Dependencies Analysis</h2>
+                
+                <div class="accordion">
+                    <!-- Spring Boot Versions -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>4.1 Spring Boot Version Distribution</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Version</th>
+                                            <th>Service Count</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="badge badge-success">3.5.5</span></td>
+                                            <td>28</td>
+                                            <td>Latest stable (majority)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-success">3.2.1</span></td>
+                                            <td>16</td>
+                                            <td>Modern</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-info">3.4.3</span></td>
+                                            <td>2</td>
+                                            <td>Modern</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-warning">2.1.3.RELEASE</span></td>
+                                            <td>2</td>
+                                            <td>Legacy (ihi-service, phone-service)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">Key Services on Spring Boot 3.5.5</h4>
+                                <div>
+                                    <span class="badge badge-info">account-security</span>
+                                    <span class="badge badge-info">articles</span>
+                                    <span class="badge badge-info">chat</span>
+                                    <span class="badge badge-info">catalog</span>
+                                    <span class="badge badge-info">content-purge</span>
+                                    <span class="badge badge-info">community</span>
+                                    <span class="badge badge-info">content-export</span>
+                                    <span class="badge badge-info">content-public</span>
+                                    <span class="badge badge-info">forums</span>
+                                    <span class="badge badge-info">customer-care</span>
+                                    <span class="badge badge-info">entitlement</span>
+                                    <span class="badge badge-info">identity2</span>
+                                    <span class="badge badge-info">my-cases</span>
+                                    <span class="badge badge-info">phone</span>
+                                    <span class="badge badge-info">search</span>
+                                    <span class="badge badge-info">connect-bff</span>
+                                    <span class="badge badge-info">crm-core</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AWS SDK Versions -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>4.2 AWS SDK Versions</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Modern SDK (software.amazon.awssdk - v2.x)</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Version</th>
+                                            <th>Services</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>2.31.x</td>
+                                            <td>forums-nudging, forums-moderation, forums-firehose, forums-events-store</td>
+                                            <td><span class="badge badge-success">Latest</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>2.28.6</td>
+                                            <td>phone, phone2</td>
+                                            <td><span class="badge badge-success">Modern</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>2.26.x</td>
+                                            <td>search, coreservices-starter, connect</td>
+                                            <td><span class="badge badge-success">Modern</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>2.20.0</td>
+                                            <td>eahelp-bff-commons, customer-care, my-cases</td>
+                                            <td><span class="badge badge-info">Stable</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">Legacy SDK (com.amazonaws - v1.x)</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Version</th>
+                                            <th>Services</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>1.11.694</td>
+                                            <td>phone-service</td>
+                                            <td><span class="badge badge-warning">Legacy</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>1.11.645</td>
+                                            <td>ihi-service</td>
+                                            <td><span class="badge badge-warning">Legacy</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">Common AWS Services Used</h4>
+                                <ul>
+                                    <li><strong>S3:</strong> Object storage for all services</li>
+                                    <li><strong>DynamoDB:</strong> NoSQL data persistence</li>
+                                    <li><strong>SQS:</strong> Message queuing</li>
+                                    <li><strong>SNS:</strong> Pub/sub notifications</li>
+                                    <li><strong>Secrets Manager:</strong> Credentials management</li>
+                                    <li><strong>CloudWatch:</strong> Logging and metrics</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Database Drivers -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>4.3 Database Drivers & Versions</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Driver</th>
+                                            <th>Version</th>
+                                            <th>Usage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>mysql-connector-j</td>
+                                            <td>8.x</td>
+                                            <td>Primary MySQL driver (Spring Boot 3.x)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>mysql-connector-java</td>
+                                            <td>8.0.x</td>
+                                            <td>Legacy MySQL driver (Spring Boot 2.x)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>HikariCP</td>
+                                            <td>Bundled with Spring Boot</td>
+                                            <td>Default connection pool</td>
+                                        </tr>
+                                        <tr>
+                                            <td>H2 Database</td>
+                                            <td>2.x</td>
+                                            <td>In-memory testing database</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Redis Clients -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>4.4 Redis Client Libraries</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Client</th>
+                                            <th>Services Using</th>
+                                            <th>Features</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="badge badge-success">Lettuce</span></td>
+                                            <td>54 services</td>
+                                            <td>Async, reactive, Spring Boot default</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-warning">Jedis</span></td>
+                                            <td>2 services (ihi-service, phone-service)</td>
+                                            <td>Synchronous, legacy</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">Why Lettuce is Preferred</h4>
+                                <ul>
+                                    <li>Non-blocking I/O with Netty</li>
+                                    <li>Reactive programming support</li>
+                                    <li>Connection pooling built-in</li>
+                                    <li>Spring Boot default since 2.0</li>
+                                    <li>Better performance under high concurrency</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Section 5: Executor Services -->
+            <section id="executor-services" class="section">
+                <h2 class="section-title">5. Executor Service Configurations</h2>
+                
+                <div class="accordion">
+                    <!-- Virtual Threads -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>5.1 Virtual Thread Executor (Java 21+)</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Service:</strong> coreservices-starter</p>
+                                <p><strong>Feature:</strong> Project Loom virtual threads for lightweight concurrency</p>
+                                
+                                <pre><code class="language-java">@Configuration
+public class ExecutorServiceConfig {
+    @Value("${virtual.thread.name:core-vthread-}")
+    private String threadNamePrefix;
+
+    @Bean
+    @ConditionalOnThreading(Threading.VIRTUAL)
+    public ExecutorService virtualThreadExecutor() {
+        return Executors.newThreadPerTaskExecutor(
+            Thread.ofVirtual().name(threadNamePrefix, 1).factory()
+        );
+    }
+
+    @Bean
+    @ConditionalOnThreading(Threading.PLATFORM)
+    public ExecutorService platformThreadExecutor() {
+        return Executors.newCachedThreadPool();
+    }
+}</code></pre>
+                                
+                                <h4 class="mt-3">Virtual Threads Benefits</h4>
+                                <ul>
+                                    <li><strong>Lightweight:</strong> Millions of threads possible</li>
+                                    <li><strong>Low overhead:</strong> No OS thread per task</li>
+                                    <li><strong>Simpler code:</strong> Write synchronous-looking async code</li>
+                                    <li><strong>Better scalability:</strong> Handles massive concurrency</li>
+                                </ul>
+                                
+                                <blockquote class="mt-3">
+                                    <strong>Interview Tip:</strong> Virtual threads are a game-changer for I/O-bound operations. They allow you to write simple blocking code that scales like async code without callbacks or reactive programming complexity.
+                                </blockquote>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ThreadPoolTaskExecutor -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>5.2 ThreadPoolTaskExecutor Configurations</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Example 1: My-Cases Service - Async Case Fetcher</h4>
+                                <pre><code class="language-java">@Configuration
+public class AppConfig {
+    @Bean(name = "asyncExecutor")
+    @Primary
+    public Executor asyncExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(50);
+        executor.setMaxPoolSize(100);
+        executor.setQueueCapacity(500);
+        executor.setThreadNamePrefix("CaseFetcher-");
+        executor.initialize();
+        return executor;
+    }
+}</code></pre>
+                                
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th>Value</th>
+                                            <th>Explanation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Core Pool Size</td>
+                                            <td>50</td>
+                                            <td>Minimum threads always running</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Max Pool Size</td>
+                                            <td>100</td>
+                                            <td>Maximum threads under high load</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Queue Capacity</td>
+                                            <td>500</td>
+                                            <td>Tasks queued before creating new threads</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Thread Prefix</td>
+                                            <td>CaseFetcher-</td>
+                                            <td>For debugging and monitoring</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Rejection Policy</td>
+                                            <td>AbortPolicy (default)</td>
+                                            <td>Throws exception when queue is full</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">Example 2: Content-Export - Document Publisher</h4>
+                                <pre><code class="language-java">@Configuration
+public class ThreadPoolConfig {
+    @Bean(name = "submitDocumentExecutor")
+    public ThreadPoolTaskExecutor publishDocumentExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(2);
+        executor.setQueueCapacity(20000);
+        executor.setThreadNamePrefix("IndexDoc-");
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(30);
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        return executor;
+    }
+}</code></pre>
+                                
+                                <h4 class="mt-3">Key Configuration Differences</h4>
+                                <ul>
+                                    <li><strong>Fixed Pool (2 threads):</strong> Controlled rate of document indexing</li>
+                                    <li><strong>Large Queue (20,000):</strong> High buffer for bursty workloads</li>
+                                    <li><strong>CallerRunsPolicy:</strong> Caller executes when queue full (backpressure)</li>
+                                    <li><strong>Graceful Shutdown:</strong> Waits 30s for tasks to complete</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fixed Thread Pools -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>5.3 Fixed Thread Pool Executors</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Label-Studio-Data-Adapter - CSV Processing</h4>
+                                <pre><code class="language-java">@Configuration
+public class ExecutorConfig {
+    @Bean(name = "csvProcessorExecutor", destroyMethod = "shutdown")
+    public ExecutorService csvProcessorExecutor() {
+        return Executors.newFixedThreadPool(
+            Math.max(4, DEFAULT_THREAD_POOL_SIZE / 2)
+        );
+    }
+
+    @Bean(name = "csvUploadExecutor", destroyMethod = "shutdown")
+    public ExecutorService csvUploadExecutor() {
+        return Executors.newFixedThreadPool(DEFAULT_THREAD_POOL_SIZE * 2);
+    }
+}</code></pre>
+                                
+                                <h4 class="mt-3">Article-Read-Time Service with Shutdown Hook</h4>
+                                <pre><code class="language-java">@ConfigurationProperties("eait.playerexp.eahelp.article-read-time")
+public class AppConfig {
+    private Integer maxThreads;
+
+    @Bean(name = "articleReadTimeExecutorService")
+    @Primary
+    public ExecutorService articleReadTimeExecutorService() {
+        ExecutorService executorService = 
+            Executors.newFixedThreadPool(maxThreads == null ? 10 : maxThreads);
+        
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            executorService.shutdown();
+            try {
+                if (!executorService.awaitTermination(60, TimeUnit.SECONDS)) {
+                    executorService.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                executorService.shutdownNow();
+            }
+        }));
+        return executorService;
+    }
+}</code></pre>
+                                
+                                <h4 class="mt-3">Fixed Pool vs ThreadPoolTaskExecutor</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Feature</th>
+                                            <th>FixedThreadPool</th>
+                                            <th>ThreadPoolTaskExecutor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Pool Size</td>
+                                            <td>Fixed</td>
+                                            <td>Dynamic (core to max)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Queue</td>
+                                            <td>Unbounded</td>
+                                            <td>Configurable capacity</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Spring Integration</td>
+                                            <td>Manual</td>
+                                            <td>Built-in</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Monitoring</td>
+                                            <td>Manual</td>
+                                            <td>Spring metrics</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- @Async Configuration -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>5.4 @Async Enabled Services</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Services with @EnableAsync</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Async Operations</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>article-read-time</td>
+                                            <td>Uses articleReadTimeExecutorService</td>
+                                        </tr>
+                                        <tr>
+                                            <td>article-helpfulness</td>
+                                            <td>VotesUseCase.submitVote()</td>
+                                        </tr>
+                                        <tr>
+                                            <td>trending-articles</td>
+                                            <td>@EnableAsync + @EnableScheduling</td>
+                                        </tr>
+                                        <tr>
+                                            <td>content-translation</td>
+                                            <td>TranslationNotificationUseCase, CMSEntryTranslationUseCase</td>
+                                        </tr>
+                                        <tr>
+                                            <td>connect-bff</td>
+                                            <td>CSV processing operations</td>
+                                        </tr>
+                                        <tr>
+                                            <td>connect</td>
+                                            <td>@EnableAsync + @EnableRetry</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">Example @Async Method</h4>
+                                <pre><code class="language-java">// article-helpfulness service
+@Async
+public void submitVote(VoteRequest request) {
+    // Async vote submission logic
+    // Runs on configured executor
+    // Returns void or CompletableFuture
+}</code></pre>
+                                
+                                <h4 class="mt-3">@Async Best Practices</h4>
+                                <ul>
+                                    <li>Configure custom executor (avoid default SimpleAsyncTaskExecutor)</li>
+                                    <li>Use @Async on public methods of Spring beans</li>
+                                    <li>Return CompletableFuture for async results</li>
+                                    <li>Handle exceptions with AsyncUncaughtExceptionHandler</li>
+                                    <li>Avoid calling @Async methods from same class</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Executor Summary -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>5.5 Executor Configuration Summary</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Type</th>
+                                            <th>Core/Pool</th>
+                                            <th>Max</th>
+                                            <th>Queue</th>
+                                            <th>Rejection Policy</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>my-cases</td>
+                                            <td>ThreadPoolTaskExecutor</td>
+                                            <td>50</td>
+                                            <td>100</td>
+                                            <td>500</td>
+                                            <td>Abort</td>
+                                        </tr>
+                                        <tr>
+                                            <td>content-export</td>
+                                            <td>ThreadPoolTaskExecutor</td>
+                                            <td>2</td>
+                                            <td>2</td>
+                                            <td>20000</td>
+                                            <td>CallerRuns</td>
+                                        </tr>
+                                        <tr>
+                                            <td>label-studio</td>
+                                            <td>FixedThreadPool</td>
+                                            <td>4+</td>
+                                            <td>N/A</td>
+                                            <td>Unbounded</td>
+                                            <td>Default</td>
+                                        </tr>
+                                        <tr>
+                                            <td>article-read-time</td>
+                                            <td>FixedThreadPool</td>
+                                            <td>10</td>
+                                            <td>N/A</td>
+                                            <td>Unbounded</td>
+                                            <td>Default</td>
+                                        </tr>
+                                        <tr>
+                                            <td>coreservices-starter</td>
+                                            <td>Virtual/Cached</td>
+                                            <td>Dynamic</td>
+                                            <td>Dynamic</td>
+                                            <td>N/A</td>
+                                            <td>Default</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 6: Security -->
+            <section id="security" class="section">
+                <h2 class="section-title">6. Security Configurations</h2>
+                <p class="mb-3"><strong>Total Services with Security:</strong> 55 services</p>
+                
+                <div class="accordion">
+                    <!-- OAuth2 + JWT -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>6.1 OAuth2 + JWT Implementation</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Connect Service - Multi-IDP Security</h4>
+                                <p><strong>Supports:</strong> Okta, Keycloak, AWS Cognito</p>
+                                
+                                <pre><code class="language-java">@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig extends DefaultOAuthAuthorizationFilter {
+
+    @Value("${connect.okta.jwks.uri}")
+    private String oktaJwkUri;
+
+    // Keycloak/Cognito Chain (Order 1)
+    @Bean
+    @Order(1)
+    public SecurityFilterChain keycloakCognitoChain(
+            HttpSecurity http, 
+            AuthenticationManagerResolver&lt;HttpServletRequest&gt; resolver) throws Exception {
+        
+        http.securityMatcher("/api/internal/**", "/api/help/**")
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(ignoredURIs()).permitAll()
+                .anyRequest().authenticated())
+            .oauth2ResourceServer(oauth2 -> oauth2
+                .authenticationManagerResolver(resolver))
+            .csrf(AbstractHttpConfigurer::disable)
+            .sessionManagement(sm -> sm
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .requestCache(RequestCacheConfigurer::disable)
+            .formLogin(AbstractHttpConfigurer::disable)
+            .httpBasic(AbstractHttpConfigurer::disable)
+            .oauth2Login(AbstractHttpConfigurer::disable);
+        
+        return http.build();
+    }
+
+    // Okta Chain (Order 2)
+    @Bean
+    @Order(2)
+    public SecurityFilterChain oktaChain(HttpSecurity http) throws Exception {
+        http.securityMatcher("/api/app/**")
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(ignoredURIs()).permitAll()
+                .anyRequest().authenticated())
+            .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
+                .decoder(oktaJwtDecoder())
+                .jwtAuthenticationConverter(springJwtAuthenticationConverter())))
+            .csrf(AbstractHttpConfigurer::disable)
+            .sessionManagement(sm -> sm
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        
+        return http.build();
+    }
+
+    @Bean
+    public JwtDecoder oktaJwtDecoder() {
+        return NimbusJwtDecoder.withJwkSetUri(oktaJwkUri).build();
+    }
+
+    @Bean
+    public JwtAuthenticationConverter springJwtAuthenticationConverter() {
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(customGrantedAuthoritiesConverter());
+        return converter;
+    }
+
+    @Bean
+    public Converter&lt;Jwt, Collection&lt;GrantedAuthority&gt;&gt; customGrantedAuthoritiesConverter() {
+        return jwt -> {
+            var base = new JwtGrantedAuthoritiesConverter().convert(jwt);
+            var rolesList = jwt.getClaimAsStringList("roles");
+            if (rolesList != null) {
+                rolesList.stream()
+                    .flatMap(s -> Stream.of(s.split(",")))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .map(SimpleGrantedAuthority::new)
+                    .forEach(base::add);
+            }
+            return base;
+        };
+    }
+}</code></pre>
+                                
+                                <h4 class="mt-3">Key Security Features</h4>
+                                <ul>
+                                    <li><strong>Multi-IDP Support:</strong> Separate filter chains for different identity providers</li>
+                                    <li><strong>JWT Validation:</strong> NimbusJwtDecoder with JWK URI</li>
+                                    <li><strong>Custom Authorities:</strong> Extracts roles from JWT claims</li>
+                                    <li><strong>Stateless Sessions:</strong> No server-side session management</li>
+                                    <li><strong>CSRF Disabled:</strong> API-first architecture (stateless)</li>
+                                    <li><strong>URL Segregation:</strong> /api/app/** (Okta), /api/internal/** (Keycloak/Cognito)</li>
+                                </ul>
+                                
+                                <blockquote class="mt-3">
+                                    <strong>Interview Tip:</strong> Multiple SecurityFilterChain beans allow different security configurations for different URL patterns. Use @Order to control precedence.
+                                </blockquote>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CORS Configuration -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>6.2 CORS Configuration</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Services with CORS:</strong> 20 services</p>
+                                <p class="mb-3">Including: customer-care, content-purge, content-public, content-management, my-cases, trending-articles, cancel-membership, articles, etc.</p>
+                                
+                                <pre><code class="language-java">@Configuration
+public class SecurityConfig extends DefaultOAuthAuthorizationFilter {
+    private final CorsConfig corsConfig;
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(corsConfig.getAllowedOrigins());
+        configuration.setAllowedMethods(
+            Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
+        );
+        configuration.setAllowedHeaders(Arrays.asList("*"));
+        configuration.setAllowCredentials(corsConfig.getAllowCredentials());
+        configuration.setMaxAge(corsConfig.getMaxAge());
+        
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+}</code></pre>
+                                
+                                <h4 class="mt-3">CORS Configuration Properties</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Property</th>
+                                            <th>Configuration</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Allowed Origins</td>
+                                            <td>Externalized via CorsConfigProps</td>
+                                        </tr>
+                                        <tr>
+                                            <td>HTTP Methods</td>
+                                            <td>GET, POST, PUT, DELETE, OPTIONS, PATCH</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Headers</td>
+                                            <td>All headers allowed (*)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Credentials</td>
+                                            <td>Configurable per environment</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Max Age</td>
+                                            <td>Configurable preflight cache duration</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Standard Security Pattern -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>6.3 Standard Security Pattern</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Used by:</strong> 55+ services</p>
+                                
+                                <pre><code class="language-java">@Configuration
+public class SecurityConfig extends DefaultOAuthAuthorizationFilter {
+    @Override
+    public String groupName() {
+        return "eait.playerexp.[service-name]";
+    }
+}</code></pre>
+                                
+                                <h4 class="mt-3">Inherited Features from DefaultOAuthAuthorizationFilter</h4>
+                                <ul>
+                                    <li>OAuth2 resource server configuration</li>
+                                    <li>JWT token validation</li>
+                                    <li>Standard security filter chain</li>
+                                    <li>Ignored URIs (health, metrics, swagger)</li>
+                                    <li>CORS configuration (if enabled)</li>
+                                    <li>Stateless session management</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Commonly Ignored Endpoints</h4>
+                                <pre><code class="language-java">private String[] ignoredURIs() {
+    return new String[] {
+        "/actuator/**",
+        "/swagger-ui/**",
+        "/v3/api-docs/**",
+        "/health",
+        "/info",
+        "/metrics"
+    };
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Summary -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>6.4 Security Configuration Summary</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Security Type</th>
+                                            <th>IDP</th>
+                                            <th>Special Features</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>connect</td>
+                                            <td>OAuth2 + JWT</td>
+                                            <td>Okta, Keycloak, Cognito</td>
+                                            <td>Multi-IDP, Custom authorities</td>
+                                        </tr>
+                                        <tr>
+                                            <td>connect-bff</td>
+                                            <td>OAuth2 + JWT</td>
+                                            <td>Microsoft Entra</td>
+                                            <td>Single IDP</td>
+                                        </tr>
+                                        <tr>
+                                            <td>phone-service</td>
+                                            <td>OAuth2</td>
+                                            <td>Legacy</td>
+                                            <td>@EnableGlobalMethodSecurity (Spring Boot 2.x)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>55+ services</td>
+                                            <td>OAuth2</td>
+                                            <td>Inherited</td>
+                                            <td>DefaultOAuthAuthorizationFilter</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Section 7: Swagger -->
+            <section id="swagger" class="section">
+                <h2 class="section-title">7. Swagger/OpenAPI Configurations</h2>
+                
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>7.1 OpenAPI 3 (Modern - Spring Boot 3.x)</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Services Using @OpenAPIDefinition:</strong> 30+ services</p>
+                                
+                                <pre><code class="language-java">@SpringBootApplication
+@OpenAPIDefinition(
+    info = @Info(
+        title = "Service Name", 
+        version = "1.0",
+        description = "Service Description APIs"
+    )
+)
+public class Application {
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+}</code></pre>
+                                
+                                <p class="mt-3"><strong>Services with OpenAPI 3:</strong></p>
+                                <div>
+                                    <span class="badge badge-info">account-security</span>
+                                    <span class="badge badge-info">catalog</span>
+                                    <span class="badge badge-info">entitlement</span>
+                                    <span class="badge badge-info">phone</span>
+                                    <span class="badge badge-info">translate</span>
+                                    <span class="badge badge-info">khoros-proxy</span>
+                                    <span class="badge badge-info">crm-core</span>
+                                    <span class="badge badge-info">connect</span>
+                                    <span class="badge badge-info">commerce</span>
+                                    <span class="badge badge-info">identity</span>
+                                    <span class="badge badge-info">chat</span>
+                                    <span class="badge badge-info">rate-limiter</span>
+                                    <span class="badge badge-info">search</span>
+                                </div>
+                                
+                                <h4 class="mt-3">Access URLs</h4>
+                                <ul>
+                                    <li><strong>Swagger UI:</strong> <code>/swagger-ui.html</code></li>
+                                    <li><strong>API Docs:</strong> <code>/v3/api-docs</code></li>
+                                    <li><strong>API Docs JSON:</strong> <code>/v3/api-docs.json</code></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>7.2 Swagger 2 (Legacy - SpringFox)</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Services Using Swagger 2:</strong> phone-service, ihi-service</p>
+                                
+                                <pre><code class="language-java">@Configuration
+@EnableSwagger2
+public class PhoneServiceSwaggerConfig {
+
+    @Bean
+    public Docket productApi() {
+        return new Docket(DocumentationType.SWAGGER_2)
+            .select()
+            .apis(RequestHandlerSelectors.basePackage("com.ea.wwce.phone.controller"))
+            .paths(PathSelectors.any())
+            .build();
+    }
+}</code></pre>
+                                
+                                <h4 class="mt-3">Comparison: OpenAPI 3 vs Swagger 2</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Approach</th>
+                                            <th>Spring Boot Version</th>
+                                            <th>Framework</th>
+                                            <th>Complexity</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>@OpenAPIDefinition</td>
+                                            <td>3.x</td>
+                                            <td>springdoc-openapi</td>
+                                            <td><span class="badge badge-success">Low (annotation-based)</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>@EnableSwagger2 + Docket</td>
+                                            <td>2.x</td>
+                                            <td>SpringFox</td>
+                                            <td><span class="badge badge-warning">Medium (bean configuration)</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Section 8: Distributed Tracing -->
+            <section id="distributed-tracing" class="section">
+                <h2 class="section-title">8. Distributed Tracing</h2>
+                
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>8.1 OpenTelemetry (OTLP) Configuration</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Implementation:</strong> All services use OpenTelemetry via JavaAgent (not Spring Cloud Sleuth)</p>
+                                
+                                <pre><code class="language-yaml">otelOptions: >
+  -javaagent:/resources/opentelemetry-javaagent.jar
+  -Dotel.resource.providers.aws.enabled=true
+  -Dotel.instrumentation.jvm-metrics.enabled=true
+  -Dotel.instrumentation.common.default-enabled=true
+  -Dotel.propagators=tracecontext,b3multi
+  -Dotel.javaagent.debug=false
+  -Dotel.traces.exporter=otlp
+  -Dotel.metrics.exporter=otlp
+  -Dotel.logs.exporter=none
+  -Dotel.exporter.otlp.endpoint=http://otel-collector-otelcollector.observability.svc.cluster.local:4318
+  -Dotel.bsp.max.queue.size=1024</code></pre>
+                                
+                                <h4 class="mt-3">Configuration Parameters</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th>Value</th>
+                                            <th>Purpose</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>javaagent</td>
+                                            <td>/resources/opentelemetry-javaagent.jar</td>
+                                            <td>Auto-instrumentation</td>
+                                        </tr>
+                                        <tr>
+                                            <td>aws.enabled</td>
+                                            <td>true</td>
+                                            <td>AWS resource providers</td>
+                                        </tr>
+                                        <tr>
+                                            <td>jvm-metrics.enabled</td>
+                                            <td>true</td>
+                                            <td>JVM instrumentation</td>
+                                        </tr>
+                                        <tr>
+                                            <td>propagators</td>
+                                            <td>tracecontext, b3multi</td>
+                                            <td>W3C Trace Context + B3 Multi</td>
+                                        </tr>
+                                        <tr>
+                                            <td>traces.exporter</td>
+                                            <td>otlp</td>
+                                            <td>Export traces to OTLP</td>
+                                        </tr>
+                                        <tr>
+                                            <td>metrics.exporter</td>
+                                            <td>otlp</td>
+                                            <td>Export metrics to OTLP</td>
+                                        </tr>
+                                        <tr>
+                                            <td>logs.exporter</td>
+                                            <td>none</td>
+                                            <td>Logs disabled (use CloudWatch)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>otlp.endpoint</td>
+                                            <td>otel-collector:4318</td>
+                                            <td>OTLP Collector endpoint</td>
+                                        </tr>
+                                        <tr>
+                                            <td>bsp.max.queue.size</td>
+                                            <td>1024</td>
+                                            <td>Batch span processor queue</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">Tracing Architecture</h4>
+                                <pre><code>Service (JavaAgent) -> OTLP Collector -> Backend (Jaeger/Tempo)
+                    ↓
+              Prometheus (Metrics)</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>8.2 Service-Specific Tracing</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>CRM Core Configuration</h4>
+                                <pre><code class="language-yaml">management:
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: http://localhost:4318/v1/traces
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+      path-mapping:
+        prometheus: metrics</code></pre>
+                                
+                                <h4 class="mt-3">Key Configuration Features</h4>
+                                <ul>
+                                    <li><strong>100% Sampling:</strong> All traces captured (probability: 1.0)</li>
+                                    <li><strong>Prometheus Export:</strong> Metrics exposed at /metrics</li>
+                                    <li><strong>Health Checks:</strong> Filtered from traces</li>
+                                    <li><strong>OTLP Endpoint:</strong> Local collector on port 4318</li>
+                                </ul>
+                                
+                                <blockquote class="mt-3">
+                                    <strong>Important:</strong> Legacy Spring Cloud Sleuth/Zipkin configurations NOT found. All services migrated to OpenTelemetry.
+                                </blockquote>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 9: Sentry -->
+            <section id="sentry" class="section">
+                <h2 class="section-title">9. Sentry Configuration</h2>
+                
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>9.1 Sentry Integration</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Implementation:</strong> coreservices-starter with Logback integration</p>
+                                
+                                <h4>Logback Configuration</h4>
+                                <pre><code class="language-xml">&lt;springProperty scope="context" name="SENTRY_DSN" source="sentry.dsn" /&gt;</code></pre>
+                                
+                                <h4 class="mt-3">Configuration Details</h4>
+                                <ul>
+                                    <li><strong>Property Source:</strong> Application properties/YAML</li>
+                                    <li><strong>Integration:</strong> Logback appender (not SDK-based)</li>
+                                    <li><strong>DSN:</strong> Externalized configuration</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Limited Adoption</h4>
+                                <p>Only 1 service (coreservices-starter) has explicit Sentry configuration. Other services may inherit or not use Sentry.</p>
+                                
+                                <blockquote class="mt-3">
+                                    <strong>Interview Note:</strong> Sentry is primarily used for error tracking and monitoring. The Logback integration automatically captures ERROR and FATAL log messages and sends them to Sentry.
+                                </blockquote>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Section 10: Exception Handling -->
+            <section id="exception-handling" class="section">
+                <h2 class="section-title">10. Global Exception Handling</h2>
+                
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>10.1 Core Exception Handler</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>Service:</strong> coreservices-starter</p>
+                                <p><strong>Total Services with @ControllerAdvice:</strong> 30+</p>
+                                
+                                <pre><code class="language-java">@Slf4j
+@RequiredArgsConstructor
+@ControllerAdvice
+public class CoreExceptionHandler {
+    private final MessagesHelper messages;
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity&lt;CoreResponse&lt;Object&gt;&gt; handleHttpMessageNotReadable(
+            HttpMessageNotReadableException e) {
+        log.error("Http Message Not Readable.", e);
+        return buildResponseEntity(INTERNAL_ERROR, e, BAD_REQUEST);
+    }
+
+    @ExceptionHandler({HttpClientErrorException.TooManyRequests.class})
+    public ResponseEntity&lt;CoreResponse&lt;ApiErrorDetails&gt;&gt; handleHttpClientException(
+            HttpClientErrorException e) {
+        log.error("Http Client Exception.", e);
+        return new ResponseEntity&lt;&gt;(
+            CoreResponse.&lt;ApiErrorDetails&gt;builder()
+                .error(ApiErrorDetails.builder()
+                    .errorMessage(e.getResponseBodyAsString())
+                    .errorType(ErrorType.OPERATIONAL)
+                    .build())
+                .build(),
+            TOO_MANY_REQUESTS);
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity&lt;CoreResponse&lt;Object&gt;&gt; handleRuntimeException(
+            RuntimeException e) {
+        log.error("Runtime Exception.", e);
+        return buildResponseEntity(INTERNAL_ERROR, e, INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(ServiceException.class)
+    public ResponseEntity&lt;CoreResponse&lt;ApiErrorDetails&gt;&gt; handleServiceException(
+            ServiceException e) {
+        log.error("Service Exception.", e);
+        return new ResponseEntity&lt;&gt;(
+            CoreResponse.&lt;ApiErrorDetails&gt;builder()
+                .error(ApiErrorDetails.builder()
+                    .errorMessage(e.getMessage())
+                    .errorType(e.getErrorType())
+                    .failures(e.getFailures())
+                    .build())
+                .build(),
+            e.getHttpStatus());
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity&lt;CoreResponse&lt;ApiErrorDetails&gt;&gt; handleConstraintViolation(
+            ConstraintViolationException e) {
+        log.error("Constraint Violation.", e);
+        List&lt;Failure&gt; failures = new ArrayList&lt;&gt;();
+        for (ConstraintViolation&lt;?&gt; violation : e.getConstraintViolations()) {
+            PathImpl propertyPath = (PathImpl) violation.getPropertyPath();
+            NodeImpl leafNode = propertyPath.getLeafNode();
+            failures.add(Failure.builder()
+                .field(leafNode.getName())
+                .message(violation.getMessage())
+                .build());
+        }
+        return buildValidationResponse(failures);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;CoreResponse&lt;ApiErrorDetails&gt;&gt; handleMethodArgumentNotValid(
+            MethodArgumentNotValidException e) {
+        log.error("Method Argument Not Valid.", e);
+        List&lt;Failure&gt; failures = new ArrayList&lt;&gt;();
+        for (FieldError error : e.getBindingResult().getFieldErrors()) {
+            failures.add(Failure.builder()
+                .field(error.getField())
+                .message(error.getDefaultMessage())
+                .rejectedValue(error.getRejectedValue())
+                .build());
+        }
+        return buildValidationResponse(failures);
+    }
+}</code></pre>
+                                
+                                <h4 class="mt-3">Exception Types Handled</h4>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Exception Type</th>
+                                            <th>HTTP Status</th>
+                                            <th>Purpose</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>HttpMessageNotReadableException</td>
+                                            <td>400</td>
+                                            <td>Malformed request body</td>
+                                        </tr>
+                                        <tr>
+                                            <td>HttpClientErrorException.TooManyRequests</td>
+                                            <td>429</td>
+                                            <td>Rate limiting</td>
+                                        </tr>
+                                        <tr>
+                                            <td>RuntimeException</td>
+                                            <td>500</td>
+                                            <td>Unexpected runtime errors</td>
+                                        </tr>
+                                        <tr>
+                                            <td>ServiceException</td>
+                                            <td>Variable</td>
+                                            <td>Custom business exceptions</td>
+                                        </tr>
+                                        <tr>
+                                            <td>ConstraintViolationException</td>
+                                            <td>400</td>
+                                            <td>Bean validation failures</td>
+                                        </tr>
+                                        <tr>
+                                            <td>MethodArgumentNotValidException</td>
+                                            <td>400</td>
+                                            <td>Request validation failures</td>
+                                        </tr>
+                                        <tr>
+                                            <td>NoResourceFoundException</td>
+                                            <td>404</td>
+                                            <td>Resource not found</td>
+                                        </tr>
+                                        <tr>
+                                            <td>HttpRequestMethodNotSupportedException</td>
+                                            <td>405</td>
+                                            <td>Method not allowed</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>10.2 Error Response Structure</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code class="language-java">@Data
+@Builder
+public class CoreResponse&lt;T&gt; {
+    private String message;
+    private String debugMessage;
+    private T error;
+}
+
+@Data
+@Builder
+public class ApiErrorDetails {
+    private String errorMessage;
+    private ErrorType errorType;
+    private List&lt;Failure&gt; failures;
+}
+
+@Data
+@Builder
+public class Failure {
+    private String field;
+    private String message;
+    private Object rejectedValue;
+}</code></pre>
+                                
+                                <h4 class="mt-3">Example Error Response</h4>
+                                <pre><code class="language-json">{
+  "message": "Validation Failed",
+  "debugMessage": "Input validation errors occurred",
+  "error": {
+    "errorMessage": "Validation failed for request",
+    "errorType": "VALIDATION",
+    "failures": [
+      {
+        "field": "email",
+        "message": "must be a well-formed email address",
+        "rejectedValue": "invalid-email"
+      },
+      {
+        "field": "age",
+        "message": "must be greater than or equal to 18",
+        "rejectedValue": 15
+      }
+    ]
+  }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>10.3 Service-Specific Exception Handlers</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Handler Class</th>
+                                            <th>Custom Exceptions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>account-security</td>
+                                            <td>AccountSecurityExceptionHandler</td>
+                                            <td>AuthException, DuplicateCaseException</td>
+                                        </tr>
+                                        <tr>
+                                            <td>catalog</td>
+                                            <td>CatalogExceptionHandler</td>
+                                            <td>OfbProductNotFoundException, CodeAlreadyUsedException</td>
+                                        </tr>
+                                        <tr>
+                                            <td>forums</td>
+                                            <td>ForumsExceptionHandler</td>
+                                            <td>UserNotFoundException, PinnedReplyException</td>
+                                        </tr>
+                                        <tr>
+                                            <td>content-private</td>
+                                            <td>ContentPrivateExceptionHandler</td>
+                                            <td>ContentNotFoundException, GraphQlClientException</td>
+                                        </tr>
+                                        <tr>
+                                            <td>crm-core</td>
+                                            <td>CrmExceptionHandler</td>
+                                            <td>CaseException, PhisherException</td>
+                                        </tr>
+                                        <tr>
+                                            <td>translate</td>
+                                            <td>TranslateExceptionHandler</td>
+                                            <td>TranslateException</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <h4 class="mt-3">Example: Catalog Service</h4>
+                                <pre><code class="language-java">@ControllerAdvice
+public class CatalogExceptionHandler {
+    @ExceptionHandler(EadpGatewayServiceException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleEadpGatewayServiceException(
+            EadpGatewayServiceException e) {
+        return ResponseEntity.status(e.getHttpStatus())
+            .body(ErrorResponse.builder()
+                .message(e.getMessage())
+                .build());
+    }
+
+    @ExceptionHandler(OfbProductNotFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleOfbProductNotFoundException(
+            OfbProductNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ErrorResponse.builder()
+                .message(e.getMessage())
+                .build());
+    }
+
+    @ExceptionHandler(CodeAlreadyUsedException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleCodeAlreadyUsedException(
+            CodeAlreadyUsedException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(ErrorResponse.builder()
+                .message("Code has already been used")
+                .build());
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Section 11: Interview Q&A -->
+            <section id="interview-qa" class="section">
+                <h2 class="section-title">11. Interview Q&A - Key Points</h2>
+                
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>11.1 Design Patterns</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Q: Explain the BFF pattern and its benefits</h4>
+                                <p><strong>A:</strong> BFF (Backend for Frontend) is an aggregation layer that tailors APIs for specific frontend clients. Benefits include:</p>
+                                <ul>
+                                    <li>Reduces frontend complexity by aggregating multiple backend calls</li>
+                                    <li>Optimizes data transfer for specific client needs (mobile vs web)</li>
+                                    <li>Enables parallel async fetching for better performance</li>
+                                    <li>Isolates frontend from backend changes</li>
+                                </ul>
+                                <p class="mt-2"><strong>Example:</strong> search-bff aggregates data from 3 services (type-ahead, search results, content labels) in a single call.</p>
+                                
+                                <h4 class="mt-3">Q: How do you handle distributed events?</h4>
+                                <p><strong>A:</strong> We use a multi-layered event approach:</p>
+                                <ul>
+                                    <li><strong>In-Process:</strong> ApplicationEventPublisher for domain events within service</li>
+                                    <li><strong>@TransactionalEventListener:</strong> Executes after transaction commit</li>
+                                    <li><strong>AWS SNS:</strong> For cross-service event distribution</li>
+                                    <li><strong>@Async:</strong> Non-blocking event processing</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Q: Explain Circuit Breaker pattern</h4>
+                                <p><strong>A:</strong> Prevents cascading failures by temporarily blocking requests to failing services. States:</p>
+                                <ul>
+                                    <li><strong>Closed:</strong> Normal operation, requests pass through</li>
+                                    <li><strong>Open:</strong> Failure threshold reached, requests rejected immediately</li>
+                                    <li><strong>Half-Open:</strong> Testing if service recovered, limited requests allowed</li>
+                                </ul>
+                                <p class="mt-2"><strong>Implementation:</strong> Resilience4j with configurable failure thresholds and fallback methods.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>11.2 Performance & Scalability</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Q: How do you optimize JVM for production?</h4>
+                                <p><strong>A:</strong> We use several strategies:</p>
+                                <ul>
+                                    <li><strong>Heap Sizing:</strong> Standard 1GB (-Xmx1024m), high-load services 3GB (-Xmx3072m)</li>
+                                    <li><strong>G1GC:</strong> For predictable pause times with -XX:MaxGCPauseMillis=200</li>
+                                    <li><strong>String Deduplication:</strong> Reduces memory footprint</li>
+                                    <li><strong>Pre-touch:</strong> -XX:+AlwaysPreTouch allocates heap at startup</li>
+                                    <li><strong>Disable Explicit GC:</strong> -XX:+DisableExplicitGC prevents manual GC calls</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Q: Explain your caching strategy</h4>
+                                <p><strong>A:</strong> Multi-layered caching approach:</p>
+                                <ul>
+                                    <li><strong>Redis:</strong> 56 services use Lettuce client for distributed caching</li>
+                                    <li><strong>TTL Strategy:</strong> 2 minutes to 24 hours based on data volatility</li>
+                                    <li><strong>Multiple Cache Managers:</strong> Different TTLs per service (5min, 1h, 2h, 24h)</li>
+                                    <li><strong>Read Strategy:</strong> ReadFrom.ANY for performance, ReadFrom.MASTER for consistency (rate-limiter)</li>
+                                    <li><strong>@Cacheable:</strong> Spring Cache annotations with conditional caching</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Q: How do you handle high concurrency?</h4>
+                                <p><strong>A:</strong> Multiple strategies:</p>
+                                <ul>
+                                    <li><strong>Virtual Threads (Java 21):</strong> Lightweight concurrency for I/O-bound operations</li>
+                                    <li><strong>ThreadPoolTaskExecutor:</strong> Configurable core/max pool sizes (e.g., my-cases: 50/100)</li>
+                                    <li><strong>CompletableFuture:</strong> Parallel async fetching in BFF services</li>
+                                    <li><strong>@Async:</strong> Non-blocking operations</li>
+                                    <li><strong>Reactive Programming:</strong> Lettuce Redis client for non-blocking I/O</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>11.3 Security</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Q: Explain your OAuth2 + JWT implementation</h4>
+                                <p><strong>A:</strong> Multi-IDP security architecture:</p>
+                                <ul>
+                                    <li><strong>Multiple Filter Chains:</strong> Separate chains for Okta, Keycloak, Cognito</li>
+                                    <li><strong>JWT Validation:</strong> NimbusJwtDecoder with JWK URI</li>
+                                    <li><strong>Custom Authorities:</strong> Extract roles from JWT claims</li>
+                                    <li><strong>Stateless:</strong> No server-side sessions</li>
+                                    <li><strong>@Order:</strong> Controls precedence of security chains</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Q: How do you manage secrets?</h4>
+                                <p><strong>A:</strong> AWS Secrets Manager for all services:</p>
+                                <ul>
+                                    <li><strong>Centralized:</strong> All credentials in Secrets Manager</li>
+                                    <li><strong>Path Strategy:</strong> orion/all/services, orion/{env}/services/{service}</li>
+                                    <li><strong>Rotation:</strong> Automatic rotation support</li>
+                                    <li><strong>Access Control:</strong> IAM policies for fine-grained access</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Q: Explain CORS configuration</h4>
+                                <p><strong>A:</strong> Externalized CORS configuration:</p>
+                                <ul>
+                                    <li><strong>Allowed Origins:</strong> Environment-specific via properties</li>
+                                    <li><strong>Methods:</strong> GET, POST, PUT, DELETE, OPTIONS, PATCH</li>
+                                    <li><strong>Headers:</strong> All headers allowed (*)</li>
+                                    <li><strong>Credentials:</strong> Configurable per environment</li>
+                                    <li><strong>Max Age:</strong> Preflight cache duration</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>11.4 Observability</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Q: How do you implement distributed tracing?</h4>
+                                <p><strong>A:</strong> OpenTelemetry-based tracing:</p>
+                                <ul>
+                                    <li><strong>JavaAgent:</strong> Auto-instrumentation with OpenTelemetry agent</li>
+                                    <li><strong>OTLP Collector:</strong> Central collector in observability namespace</li>
+                                    <li><strong>Propagators:</strong> W3C Trace Context + B3 Multi</li>
+                                    <li><strong>Exporters:</strong> Traces to OTLP, Metrics to Prometheus</li>
+                                    <li><strong>Sampling:</strong> 100% sampling in production (configurable)</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Q: What observability tools do you use?</h4>
+                                <p><strong>A:</strong> Comprehensive observability stack:</p>
+                                <ul>
+                                    <li><strong>Tracing:</strong> OpenTelemetry -> Jaeger/Tempo</li>
+                                    <li><strong>Metrics:</strong> Prometheus + Micrometer</li>
+                                    <li><strong>Logging:</strong> AWS CloudWatch Logs</li>
+                                    <li><strong>Error Tracking:</strong> Sentry (via Logback integration)</li>
+                                    <li><strong>API Docs:</strong> OpenAPI 3 (Swagger UI)</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Q: How do you handle errors and exceptions?</h4>
+                                <p><strong>A:</strong> Global exception handling:</p>
+                                <ul>
+                                    <li><strong>@ControllerAdvice:</strong> Centralized exception handling</li>
+                                    <li><strong>Custom Error Response:</strong> Standardized CoreResponse structure</li>
+                                    <li><strong>Validation:</strong> Bean Validation with detailed field-level errors</li>
+                                    <li><strong>Business Exceptions:</strong> Custom ServiceException with error types</li>
+                                    <li><strong>Logging:</strong> All exceptions logged with context</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>11.5 AWS & Infrastructure</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Q: What AWS services do you use and why?</h4>
+                                <p><strong>A:</strong> Comprehensive AWS integration:</p>
+                                <ul>
+                                    <li><strong>RDS (MySQL):</strong> Managed relational database</li>
+                                    <li><strong>ElastiCache (Redis):</strong> Distributed caching</li>
+                                    <li><strong>SNS:</strong> Pub/sub event notifications</li>
+                                    <li><strong>SQS:</strong> Message queuing for async processing</li>
+                                    <li><strong>S3:</strong> Object storage for files and archives</li>
+                                    <li><strong>Lambda:</strong> Serverless event processing</li>
+                                    <li><strong>Secrets Manager:</strong> Centralized credentials management</li>
+                                    <li><strong>CloudWatch:</strong> Logging and monitoring</li>
+                                    <li><strong>OpenSearch:</strong> Full-text search and analytics</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Q: How do you handle database migrations?</h4>
+                                <p><strong>A:</strong> Version-controlled schema management:</p>
+                                <ul>
+                                    <li><strong>Flyway/Liquibase:</strong> Database migration tools</li>
+                                    <li><strong>Versioned Scripts:</strong> SQL migrations in version control</li>
+                                    <li><strong>Automatic Execution:</strong> Run on startup</li>
+                                    <li><strong>Rollback Support:</strong> Down migrations for rollback</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Q: How do you integrate with external systems?</h4>
+                                <p><strong>A:</strong> Multiple integration patterns:</p>
+                                <ul>
+                                    <li><strong>Adapter Pattern:</strong> Salesforce, Khoros, EADP adapters</li>
+                                    <li><strong>REST Clients:</strong> WebClient for async, RestTemplate for sync</li>
+                                    <li><strong>Circuit Breaker:</strong> Resilience4j for fault tolerance</li>
+                                    <li><strong>Retry:</strong> Configurable retry strategies</li>
+                                    <li><strong>CMS:</strong> Contentful GraphQL API</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3>11.6 Testing & CI/CD</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <h4>Q: What testing strategies do you use?</h4>
+                                <p><strong>A:</strong> Comprehensive testing approach:</p>
+                                <ul>
+                                    <li><strong>Unit Tests:</strong> JUnit 5 + Mockito</li>
+                                    <li><strong>Integration Tests:</strong> @SpringBootTest with H2 in-memory DB</li>
+                                    <li><strong>Contract Tests:</strong> Spring Cloud Contract</li>
+                                    <li><strong>Load Tests:</strong> JMeter/Gatling</li>
+                                    <li><strong>Security Tests:</strong> OWASP ZAP</li>
+                                </ul>
+                                
+                                <h4 class="mt-3">Q: How do you deploy services?</h4>
+                                <p><strong>A:</strong> Kubernetes-based deployment:</p>
+                                <ul>
+                                    <li><strong>Helm Charts:</strong> Templated Kubernetes manifests</li>
+                                    <li><strong>Multi-Environment:</strong> dev, qa, uat, prod configurations</li>
+                                    <li><strong>Rolling Updates:</strong> Zero-downtime deployments</li>
+                                    <li><strong>Health Checks:</strong> Liveness and readiness probes</li>
+                                    <li><strong>Auto-scaling:</strong> HPA based on CPU/memory</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop">↑</button>
+
+    <script>
+        // Hamburger menu toggle
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        
+        hamburger.addEventListener('click', function() {
+            this.classList.toggle('active');
+            sidebar.classList.toggle('active');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(e) {
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+                    hamburger.classList.remove('active');
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+
+        // Accordion functionality
+        const accordionHeaders = document.querySelectorAll('.accordion-header');
+        
+        accordionHeaders.forEach(header => {
+            header.addEventListener('click', function() {
+                const accordionItem = this.parentElement;
+                const isActive = accordionItem.classList.contains('active');
+                
+                // Close all accordions
+                document.querySelectorAll('.accordion-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Open clicked accordion if it wasn't active
+                if (!isActive) {
+                    accordionItem.classList.add('active');
+                }
+            });
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                
+                if (targetSection) {
+                    targetSection.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    
+                    // Close mobile menu
+                    if (window.innerWidth <= 768) {
+                        hamburger.classList.remove('active');
+                        sidebar.classList.remove('active');
+                    }
+                    
+                    // Update active link
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        // Active link highlighting on scroll
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let currentSection = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 100)) {
+                    currentSection = '#' + section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentSection) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Back to top button
+            const backToTop = document.getElementById('backToTop');
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+
+        // Back to top button functionality
+        document.getElementById('backToTop').addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Copy code functionality
+        function addCopyButtons() {
+            const codeBlocks = document.querySelectorAll('pre');
+            codeBlocks.forEach(block => {
+                const button = document.createElement('button');
+                button.className = 'copy-btn';
+                button.textContent = 'Copy';
+                button.style.position = 'absolute';
+                button.style.top = '5px';
+                button.style.right = '5px';
+                
+                block.style.position = 'relative';
+                block.appendChild(button);
+                
+                button.addEventListener('click', function() {
+                    const code = block.querySelector('code').textContent;
+                    navigator.clipboard.writeText(code).then(() => {
+                        button.textContent = 'Copied!';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 2000);
+                    });
+                });
+            });
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            addCopyButtons();
+            // Set first nav link as active
+            document.querySelector('.nav-link').classList.add('active');
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                hamburger.classList.remove('active');
+                sidebar.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
