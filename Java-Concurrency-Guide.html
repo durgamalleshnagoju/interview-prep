@@ -1,0 +1,4639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Concurrency & Functional Programming - Interview Guide</title>
+    
+    <!-- Prism.js for syntax highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    
+    <style>
+        :root {
+            --bg-primary: #1a1d23;
+            --bg-secondary: #252930;
+            --bg-tertiary: #2d333b;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-purple: #bc8cff;
+            --accent-orange: #ff9f4a;
+            --accent-red: #ff7b72;
+            --border-color: #3d444d;
+            --code-bg: #161b22;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            border-right: 1px solid var(--border-color);
+            z-index: 100;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .sidebar-header h1 {
+            font-size: 18px;
+            color: var(--accent-blue);
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-header p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .nav-menu {
+            padding: 20px 0;
+        }
+        
+        .nav-item {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            font-size: 14px;
+        }
+        
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            border-left-color: var(--accent-blue);
+        }
+        
+        .nav-item.active {
+            background: var(--bg-tertiary);
+            border-left-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 40px;
+            width: calc(100% - 280px);
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+        
+        .section {
+            margin-bottom: 50px;
+        }
+        
+        .section-title {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: var(--accent-blue);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        /* Accordion */
+        .accordion-item {
+            background: var(--bg-secondary);
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        
+        .accordion-header {
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .accordion-header:hover {
+            background: var(--bg-tertiary);
+        }
+        
+        .accordion-header.active {
+            background: var(--bg-tertiary);
+            color: var(--accent-blue);
+        }
+        
+        .accordion-icon {
+            transition: transform 0.3s;
+            font-size: 20px;
+        }
+        
+        .accordion-header.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .accordion-content.active {
+            max-height: 10000px;
+            transition: max-height 0.5s ease-in;
+        }
+        
+        .accordion-body {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        /* Code Block */
+        .code-container {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .code-header {
+            background: var(--code-bg);
+            padding: 10px 15px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+        }
+        
+        .code-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        
+        .copy-btn {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: #4493e6;
+            transform: scale(1.05);
+        }
+        
+        .copy-btn.copied {
+            background: var(--accent-green);
+        }
+        
+        pre[class*="language-"] {
+            margin: 0;
+            border-radius: 0 0 8px 8px;
+            border: 1px solid var(--border-color);
+            border-top: none;
+        }
+        
+        /* Info Boxes */
+        .info-box {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid;
+        }
+        
+        .info-box.note {
+            background: rgba(88, 166, 255, 0.1);
+            border-left-color: var(--accent-blue);
+        }
+        
+        .info-box.tip {
+            background: rgba(63, 185, 80, 0.1);
+            border-left-color: var(--accent-green);
+        }
+        
+        .info-box.warning {
+            background: rgba(255, 159, 74, 0.1);
+            border-left-color: var(--accent-orange);
+        }
+        
+        .info-box.danger {
+            background: rgba(255, 123, 114, 0.1);
+            border-left-color: var(--accent-red);
+        }
+        
+        .info-box-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Tables */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .comparison-table th {
+            background: var(--bg-tertiary);
+            font-weight: 600;
+            color: var(--accent-blue);
+        }
+        
+        .comparison-table tr:hover {
+            background: var(--bg-tertiary);
+        }
+        
+        /* List Styles */
+        ul, ol {
+            margin: 15px 0 15px 25px;
+        }
+        
+        li {
+            margin: 8px 0;
+            color: var(--text-secondary);
+        }
+        
+        strong {
+            color: var(--text-primary);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+            
+            .hero h1 {
+                font-size: 28px;
+            }
+            
+            .section-title {
+                font-size: 24px;
+            }
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 101;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+        
+        code:not([class*="language-"]) {
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 14px;
+            color: var(--accent-orange);
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰ Menu</button>
+    
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1>Java Concurrency Guide</h1>
+                <p>Complete Interview Preparation</p>
+            </div>
+            <div class="nav-menu">
+                <div class="nav-item" onclick="scrollToSection('functional-interfaces')">Functional Interfaces</div>
+                <div class="nav-item" onclick="scrollToSection('threadpool')">ThreadPoolExecutor</div>
+                <div class="nav-item" onclick="scrollToSection('multithreading')">Multithreading</div>
+                <div class="nav-item" onclick="scrollToSection('forkjoin')">ForkJoinPool</div>
+                <div class="nav-item" onclick="scrollToSection('completablefuture')">CompletableFuture</div>
+                <div class="nav-item" onclick="scrollToSection('virtual-threads')">Virtual Threads (Java 21)</div>
+                <div class="nav-item" onclick="scrollToSection('best-practices')">Best Practices</div>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="hero">
+                <h1>Java Concurrency & Functional Programming</h1>
+                <p>Master multithreading, concurrent APIs, and functional programming for technical interviews</p>
+            </div>
+            
+            <!-- Section 1: Functional Interfaces -->
+            <section class="section" id="functional-interfaces">
+                <h2 class="section-title">1. Functional Interfaces</h2>
+                
+                <div class="info-box note">
+                    <div class="info-box-title">📌 What is a Functional Interface?</div>
+                    <p>A functional interface is an interface with exactly ONE abstract method. They can be implemented using lambda expressions, method references, or constructor references. Annotated with <code>@FunctionalInterface</code>.</p>
+                </div>
+                
+                <!-- Predicate -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>1.1 Predicate&lt;T&gt; - Boolean Testing</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> Represents a predicate (boolean-valued function) of one argument.</p>
+                            <p><strong>Functional Method:</strong> <code>boolean test(T t)</code></p>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Predicate Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.function.Predicate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class PredicateExample {
+    public static void main(String[] args) {
+        // Lambda expression
+        Predicate&lt;Integer&gt; isEven = num -> num % 2 == 0;
+        System.out.println("Is 4 even? " + isEven.test(4)); // true
+        
+        // Method reference
+        Predicate&lt;String&gt; isEmpty = String::isEmpty;
+        System.out.println("Is empty? " + isEmpty.test("")); // true
+        
+        // Chaining predicates
+        Predicate&lt;Integer&gt; isPositive = num -> num > 0;
+        Predicate&lt;Integer&gt; isEvenAndPositive = isEven.and(isPositive);
+        System.out.println("Is 4 even and positive? " + isEvenAndPositive.test(4)); // true
+        
+        // Stream API usage
+        List&lt;Integer&gt; numbers = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        List&lt;Integer&gt; evenNumbers = numbers.stream()
+            .filter(isEven)
+            .collect(Collectors.toList());
+        System.out.println("Even numbers: " + evenNumbers); // [2, 4, 6, 8, 10]
+        
+        // Real-world example: User validation
+        Predicate&lt;User&gt; isAdult = user -> user.getAge() >= 18;
+        Predicate&lt;User&gt; hasEmail = user -> user.getEmail() != null;
+        Predicate&lt;User&gt; isValidUser = isAdult.and(hasEmail);
+        
+        User user = new User("John", 25, "john@example.com");
+        System.out.println("Is valid user? " + isValidUser.test(user)); // true
+    }
+}
+
+class User {
+    private String name;
+    private int age;
+    private String email;
+    
+    public User(String name, int age, String email) {
+        this.name = name;
+        this.age = age;
+        this.email = email;
+    }
+    
+    public int getAge() { return age; }
+    public String getEmail() { return email; }
+}</code></pre>
+                            </div>
+                            
+                            <div class="info-box tip">
+                                <div class="info-box-title">💡 Interview Tip</div>
+                                <p>Predicates are heavily used in Stream API filters. Know <code>and()</code>, <code>or()</code>, <code>negate()</code> methods!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Function -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>1.2 Function&lt;T, R&gt; - Transformation</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> Represents a function that accepts one argument and produces a result.</p>
+                            <p><strong>Functional Method:</strong> <code>R apply(T t)</code></p>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Function Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.function.Function;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class FunctionExample {
+    public static void main(String[] args) {
+        // Lambda expression
+        Function&lt;String, Integer&gt; stringLength = str -> str.length();
+        System.out.println("Length: " + stringLength.apply("Hello")); // 5
+        
+        // Method reference
+        Function&lt;String, Integer&gt; strLen = String::length;
+        System.out.println("Length: " + strLen.apply("World")); // 5
+        
+        // Chaining functions
+        Function&lt;Integer, Integer&gt; square = num -> num * num;
+        Function&lt;Integer, Integer&gt; addTen = num -> num + 10;
+        Function&lt;Integer, Integer&gt; squareThenAdd = square.andThen(addTen);
+        System.out.println("Square then add 10: " + squareThenAdd.apply(5)); // 35
+        
+        // compose (executes in reverse)
+        Function&lt;Integer, Integer&gt; addThenSquare = square.compose(addTen);
+        System.out.println("Add 10 then square: " + addThenSquare.apply(5)); // 225
+        
+        // Stream API usage
+        List&lt;String&gt; names = List.of("alice", "bob", "charlie");
+        List&lt;Integer&gt; nameLengths = names.stream()
+            .map(String::length)
+            .collect(Collectors.toList());
+        System.out.println("Name lengths: " + nameLengths); // [5, 3, 7]
+        
+        // Real-world example: Data transformation
+        Function&lt;Employee, String&gt; getFullName = emp -> 
+            emp.getFirstName() + " " + emp.getLastName();
+        
+        Function&lt;Employee, EmployeeDTO&gt; toDTO = emp -> 
+            new EmployeeDTO(getFullName.apply(emp), emp.getSalary());
+        
+        Employee emp = new Employee("John", "Doe", 75000);
+        EmployeeDTO dto = toDTO.apply(emp);
+        System.out.println("DTO: " + dto);
+    }
+}
+
+class Employee {
+    private String firstName, lastName;
+    private double salary;
+    
+    public Employee(String firstName, String lastName, double salary) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.salary = salary;
+    }
+    
+    public String getFirstName() { return firstName; }
+    public String getLastName() { return lastName; }
+    public double getSalary() { return salary; }
+}
+
+class EmployeeDTO {
+    private String fullName;
+    private double salary;
+    
+    public EmployeeDTO(String fullName, double salary) {
+        this.fullName = fullName;
+        this.salary = salary;
+    }
+    
+    @Override
+    public String toString() {
+        return "EmployeeDTO{fullName='" + fullName + "', salary=" + salary + "}";
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Consumer -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>1.3 Consumer&lt;T&gt; - Side Effects</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> Represents an operation that accepts a single input argument and returns no result.</p>
+                            <p><strong>Functional Method:</strong> <code>void accept(T t)</code></p>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Consumer Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.function.Consumer;
+import java.util.List;
+import java.util.Arrays;
+
+public class ConsumerExample {
+    public static void main(String[] args) {
+        // Lambda expression
+        Consumer&lt;String&gt; print = str -> System.out.println(str);
+        print.accept("Hello, World!"); // Hello, World!
+        
+        // Method reference
+        Consumer&lt;String&gt; printRef = System.out::println;
+        printRef.accept("Method Reference"); // Method Reference
+        
+        // Chaining consumers
+        Consumer&lt;String&gt; toUpperCase = str -> System.out.println(str.toUpperCase());
+        Consumer&lt;String&gt; printLength = str -> System.out.println("Length: " + str.length());
+        
+        Consumer&lt;String&gt; combined = toUpperCase.andThen(printLength);
+        combined.accept("hello"); // HELLO, Length: 5
+        
+        // Stream API usage
+        List&lt;String&gt; names = Arrays.asList("Alice", "Bob", "Charlie");
+        names.forEach(System.out::println);
+        
+        // Real-world example: Logging and notification
+        Consumer&lt;Order&gt; logOrder = order -> 
+            System.out.println("Logging order: " + order.getId());
+        
+        Consumer&lt;Order&gt; sendNotification = order -> 
+            System.out.println("Sending notification for order: " + order.getId());
+        
+        Consumer&lt;Order&gt; updateInventory = order -> 
+            System.out.println("Updating inventory for order: " + order.getId());
+        
+        Consumer&lt;Order&gt; processOrder = logOrder
+            .andThen(sendNotification)
+            .andThen(updateInventory);
+        
+        Order order = new Order("ORD-123", 99.99);
+        processOrder.accept(order);
+        // Output:
+        // Logging order: ORD-123
+        // Sending notification for order: ORD-123
+        // Updating inventory for order: ORD-123
+    }
+}
+
+class Order {
+    private String id;
+    private double amount;
+    
+    public Order(String id, double amount) {
+        this.id = id;
+        this.amount = amount;
+    }
+    
+    public String getId() { return id; }
+    public double getAmount() { return amount; }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Supplier -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>1.4 Supplier&lt;T&gt; - Factory/Generator</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> Represents a supplier of results (no input, produces output).</p>
+                            <p><strong>Functional Method:</strong> <code>T get()</code></p>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Supplier Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.function.Supplier;
+import java.util.Random;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+public class SupplierExample {
+    public static void main(String[] args) {
+        // Lambda expression
+        Supplier&lt;Double&gt; randomValue = () -> Math.random();
+        System.out.println("Random: " + randomValue.get());
+        
+        // Method reference
+        Supplier&lt;String&gt; uuidSupplier = UUID.randomUUID()::toString;
+        System.out.println("UUID: " + uuidSupplier.get());
+        
+        // Stream generation
+        Stream&lt;Integer&gt; randomNumbers = Stream.generate(() -> new Random().nextInt(100));
+        randomNumbers.limit(5).forEach(System.out::println);
+        
+        // Real-world example: Lazy initialization
+        Supplier&lt;DatabaseConnection&gt; dbConnectionSupplier = () -> {
+            System.out.println("Creating expensive database connection...");
+            return new DatabaseConnection("localhost", 5432);
+        };
+        
+        // Connection is only created when needed
+        DatabaseConnection conn = dbConnectionSupplier.get();
+        System.out.println("Connection: " + conn);
+        
+        // Factory pattern with Supplier
+        Supplier&lt;User&gt; userFactory = () -> {
+            String id = UUID.randomUUID().toString();
+            return new User("User-" + id.substring(0, 8), 0, null);
+        };
+        
+        User user1 = userFactory.get();
+        User user2 = userFactory.get();
+        System.out.println("User 1: " + user1);
+        System.out.println("User 2: " + user2);
+        
+        // Memoization (caching)
+        Supplier&lt;ExpensiveObject&gt; memoized = memoize(() -> {
+            System.out.println("Computing expensive object...");
+            return new ExpensiveObject("data");
+        });
+        
+        System.out.println(memoized.get()); // Computes
+        System.out.println(memoized.get()); // Returns cached
+    }
+    
+    // Memoization helper
+    static &lt;T&gt; Supplier&lt;T&gt; memoize(Supplier&lt;T&gt; supplier) {
+        return new Supplier&lt;T&gt;() {
+            private T value;
+            private boolean computed = false;
+            
+            @Override
+            public synchronized T get() {
+                if (!computed) {
+                    value = supplier.get();
+                    computed = true;
+                }
+                return value;
+            }
+        };
+    }
+}
+
+class DatabaseConnection {
+    private String host;
+    private int port;
+    
+    public DatabaseConnection(String host, int port) {
+        this.host = host;
+        this.port = port;
+    }
+    
+    @Override
+    public String toString() {
+        return "DatabaseConnection{host='" + host + "', port=" + port + "}";
+    }
+}
+
+class ExpensiveObject {
+    private String data;
+    
+    public ExpensiveObject(String data) {
+        this.data = data;
+    }
+    
+    @Override
+    public String toString() {
+        return "ExpensiveObject{data='" + data + "'}";
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- BiPredicate -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>1.5 BiPredicate&lt;T, U&gt; - Two-Argument Testing</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> Represents a predicate with two arguments.</p>
+                            <p><strong>Functional Method:</strong> <code>boolean test(T t, U u)</code></p>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">BiPredicate Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.function.BiPredicate;
+import java.util.Map;
+import java.util.HashMap;
+
+public class BiPredicateExample {
+    public static void main(String[] args) {
+        // Lambda expression
+        BiPredicate&lt;String, Integer&gt; isLengthGreaterThan = 
+            (str, len) -> str.length() > len;
+        
+        System.out.println(isLengthGreaterThan.test("Hello", 3)); // true
+        System.out.println(isLengthGreaterThan.test("Hi", 5));    // false
+        
+        // Chaining BiPredicates
+        BiPredicate&lt;Integer, Integer&gt; isGreater = (a, b) -> a > b;
+        BiPredicate&lt;Integer, Integer&gt; isEven = (a, b) -> a % 2 == 0;
+        BiPredicate&lt;Integer, Integer&gt; combined = isGreater.and(isEven);
+        
+        System.out.println(combined.test(10, 5)); // true (10 > 5 && 10 is even)
+        System.out.println(combined.test(7, 5));  // false (7 > 5 but 7 is odd)
+        
+        // Real-world example: Map filtering
+        Map&lt;String, Integer&gt; ageMap = new HashMap&lt;&gt;();
+        ageMap.put("Alice", 25);
+        ageMap.put("Bob", 17);
+        ageMap.put("Charlie", 30);
+        
+        BiPredicate&lt;String, Integer&gt; isAdult = (name, age) -> age >= 18;
+        
+        System.out.println("\\nAdults:");
+        ageMap.forEach((name, age) -> {
+            if (isAdult.test(name, age)) {
+                System.out.println(name + ": " + age);
+            }
+        });
+        
+        // Validation example
+        BiPredicate&lt;String, String&gt; passwordMatch = (pass1, pass2) -> 
+            pass1 != null && pass1.equals(pass2);
+        
+        BiPredicate&lt;String, String&gt; isValidPassword = passwordMatch.and(
+            (pass1, pass2) -> pass1.length() >= 8
+        );
+        
+        System.out.println("\\nPassword validation:");
+        System.out.println(isValidPassword.test("password123", "password123")); // true
+        System.out.println(isValidPassword.test("short", "short"));             // false
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- BiFunction -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>1.6 BiFunction&lt;T, U, R&gt; - Two-Argument Function</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> Represents a function that accepts two arguments and produces a result.</p>
+                            <p><strong>Functional Method:</strong> <code>R apply(T t, U u)</code></p>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">BiFunction Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.function.BiFunction;
+import java.util.Map;
+import java.util.HashMap;
+
+public class BiFunctionExample {
+    public static void main(String[] args) {
+        // Lambda expression
+        BiFunction&lt;Integer, Integer, Integer&gt; add = (a, b) -> a + b;
+        System.out.println("Sum: " + add.apply(5, 3)); // 8
+        
+        BiFunction&lt;String, String, String&gt; concat = (s1, s2) -> s1 + " " + s2;
+        System.out.println(concat.apply("Hello", "World")); // Hello World
+        
+        // Chaining with andThen
+        BiFunction&lt;Integer, Integer, Integer&gt; multiply = (a, b) -> a * b;
+        BiFunction&lt;Integer, Integer, String&gt; multiplyAndFormat = 
+            multiply.andThen(result -> "Result: " + result);
+        
+        System.out.println(multiplyAndFormat.apply(5, 3)); // Result: 15
+        
+        // Map merge operations
+        Map&lt;String, Integer&gt; map = new HashMap&lt;&gt;();
+        map.put("A", 1);
+        map.put("B", 2);
+        
+        BiFunction&lt;Integer, Integer, Integer&gt; sumValues = (v1, v2) -> v1 + v2;
+        map.merge("A", 5, sumValues);
+        System.out.println("Map after merge: " + map); // {A=6, B=2}
+        
+        // Real-world example: Price calculation
+        BiFunction&lt;Double, Double, Double&gt; calculateTax = 
+            (price, taxRate) -> price * taxRate;
+        
+        BiFunction&lt;Double, Double, Double&gt; calculateFinalPrice = 
+            (price, taxRate) -> price + calculateTax.apply(price, taxRate);
+        
+        double price = 100.0;
+        double taxRate = 0.08;
+        System.out.println("Final price: $" + calculateFinalPrice.apply(price, taxRate));
+        
+        // Complex example: Order processing
+        BiFunction&lt;Order, Double, OrderSummary&gt; processOrder = (order, discount) -> {
+            double finalAmount = order.getAmount() - discount;
+            return new OrderSummary(order.getId(), finalAmount, discount);
+        };
+        
+        Order order = new Order("ORD-456", 200.0);
+        OrderSummary summary = processOrder.apply(order, 20.0);
+        System.out.println(summary);
+    }
+}
+
+class OrderSummary {
+    private String orderId;
+    private double finalAmount;
+    private double discount;
+    
+    public OrderSummary(String orderId, double finalAmount, double discount) {
+        this.orderId = orderId;
+        this.finalAmount = finalAmount;
+        this.discount = discount;
+    }
+    
+    @Override
+    public String toString() {
+        return "OrderSummary{orderId='" + orderId + "', finalAmount=" + 
+               finalAmount + ", discount=" + discount + "}";
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- BiConsumer -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>1.7 BiConsumer&lt;T, U&gt; - Two-Argument Consumer</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> Represents an operation that accepts two input arguments and returns no result.</p>
+                            <p><strong>Functional Method:</strong> <code>void accept(T t, U u)</code></p>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">BiConsumer Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.function.BiConsumer;
+import java.util.Map;
+import java.util.HashMap;
+
+public class BiConsumerExample {
+    public static void main(String[] args) {
+        // Lambda expression
+        BiConsumer&lt;String, Integer&gt; printKeyValue = 
+            (key, value) -> System.out.println(key + " = " + value);
+        
+        printKeyValue.accept("Age", 25); // Age = 25
+        
+        // Map forEach usage
+        Map&lt;String, String&gt; map = new HashMap&lt;&gt;();
+        map.put("Java", "Programming Language");
+        map.put("Python", "Scripting Language");
+        map.put("SQL", "Query Language");
+        
+        map.forEach((key, value) -> 
+            System.out.println(key + " is a " + value));
+        
+        // Chaining BiConsumers
+        BiConsumer&lt;String, Integer&gt; printName = (name, age) -> 
+            System.out.println("Name: " + name);
+        BiConsumer&lt;String, Integer&gt; printAge = (name, age) -> 
+            System.out.println("Age: " + age);
+        
+        BiConsumer&lt;String, Integer&gt; printBoth = printName.andThen(printAge);
+        printBoth.accept("Alice", 30);
+        
+        // Real-world example: Logging
+        BiConsumer&lt;String, Exception&gt; logger = (message, exception) -> {
+            System.err.println("[ERROR] " + message);
+            System.err.println("Exception: " + exception.getMessage());
+        };
+        
+        try {
+            throw new RuntimeException("Something went wrong");
+        } catch (Exception e) {
+            logger.accept("Failed to process request", e);
+        }
+        
+        // Cache operations
+        BiConsumer&lt;String, User&gt; cacheUser = (key, user) -> {
+            System.out.println("Caching user with key: " + key);
+            System.out.println("User data: " + user);
+        };
+        
+        User user = new User("john_doe", 28, "john@example.com");
+        cacheUser.accept("user:123", user);
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- UnaryOperator -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>1.8 UnaryOperator&lt;T&gt; - Same Type Transform</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> Represents an operation on a single operand that produces a result of the same type.</p>
+                            <p><strong>Functional Method:</strong> <code>T apply(T t)</code> (extends Function&lt;T, T&gt;)</p>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">UnaryOperator Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.function.UnaryOperator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class UnaryOperatorExample {
+    public static void main(String[] args) {
+        // Lambda expression
+        UnaryOperator&lt;Integer&gt; square = num -> num * num;
+        System.out.println("Square: " + square.apply(5)); // 25
+        
+        UnaryOperator&lt;String&gt; toUpperCase = str -> str.toUpperCase();
+        System.out.println(toUpperCase.apply("hello")); // HELLO
+        
+        // Method reference
+        UnaryOperator&lt;String&gt; trim = String::trim;
+        System.out.println("'" + trim.apply("  hello  ") + "'"); // 'hello'
+        
+        // List.replaceAll usage
+        List&lt;Integer&gt; numbers = List.of(1, 2, 3, 4, 5)
+            .stream()
+            .collect(Collectors.toList());
+        numbers.replaceAll(n -> n * 2);
+        System.out.println("Doubled: " + numbers); // [2, 4, 6, 8, 10]
+        
+        // Chaining
+        UnaryOperator&lt;String&gt; addPrefix = str -> "Mr. " + str;
+        UnaryOperator&lt;String&gt; addSuffix = str -> str + " Jr.";
+        UnaryOperator&lt;String&gt; fullName = addPrefix.andThen(addSuffix);
+        System.out.println(fullName.apply("John")); // Mr. John Jr.
+        
+        // Real-world example: Data sanitization
+        UnaryOperator&lt;String&gt; removeSpaces = str -> str.replaceAll("\\s+", "");
+        UnaryOperator&lt;String&gt; toLowerCase = String::toLowerCase;
+        UnaryOperator&lt;String&gt; sanitize = removeSpaces.andThen(toLowerCase);
+        
+        String input = "Hello World 123";
+        System.out.println("Sanitized: " + sanitize.apply(input)); // helloworld123
+        
+        // Identity operator
+        UnaryOperator&lt;String&gt; identity = UnaryOperator.identity();
+        System.out.println(identity.apply("unchanged")); // unchanged
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- BinaryOperator -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>1.9 BinaryOperator&lt;T&gt; - Two Same-Type Inputs</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> Represents an operation upon two operands of the same type, producing a result of the same type.</p>
+                            <p><strong>Functional Method:</strong> <code>T apply(T t1, T t2)</code> (extends BiFunction&lt;T, T, T&gt;)</p>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">BinaryOperator Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.function.BinaryOperator;
+import java.util.List;
+import java.util.Comparator;
+
+public class BinaryOperatorExample {
+    public static void main(String[] args) {
+        // Lambda expression
+        BinaryOperator&lt;Integer&gt; add = (a, b) -> a + b;
+        System.out.println("Sum: " + add.apply(10, 20)); // 30
+        
+        BinaryOperator&lt;Integer&gt; max = (a, b) -> a > b ? a : b;
+        System.out.println("Max: " + max.apply(10, 20)); // 20
+        
+        BinaryOperator&lt;String&gt; concat = (s1, s2) -> s1 + s2;
+        System.out.println(concat.apply("Hello", "World")); // HelloWorld
+        
+        // Stream reduce usage
+        List&lt;Integer&gt; numbers = List.of(1, 2, 3, 4, 5);
+        Integer sum = numbers.stream().reduce(0, add);
+        System.out.println("Total sum: " + sum); // 15
+        
+        Integer product = numbers.stream()
+            .reduce(1, (a, b) -> a * b);
+        System.out.println("Product: " + product); // 120
+        
+        // minBy and maxBy
+        BinaryOperator&lt;Integer&gt; minOp = BinaryOperator.minBy(Comparator.naturalOrder());
+        BinaryOperator&lt;Integer&gt; maxOp = BinaryOperator.maxBy(Comparator.naturalOrder());
+        
+        System.out.println("Min: " + minOp.apply(10, 20)); // 10
+        System.out.println("Max: " + maxOp.apply(10, 20)); // 20
+        
+        // Real-world example: Merging objects
+        BinaryOperator&lt;Account&gt; mergeAccounts = (acc1, acc2) -> {
+            Account merged = new Account(acc1.getId());
+            merged.setBalance(acc1.getBalance() + acc2.getBalance());
+            return merged;
+        };
+        
+        Account account1 = new Account("ACC-1");
+        account1.setBalance(1000.0);
+        
+        Account account2 = new Account("ACC-1");
+        account2.setBalance(500.0);
+        
+        Account mergedAccount = mergeAccounts.apply(account1, account2);
+        System.out.println("Merged balance: " + mergedAccount.getBalance()); // 1500.0
+        
+        // String aggregation
+        List&lt;String&gt; words = List.of("Java", "is", "awesome");
+        String sentence = words.stream()
+            .reduce("", (s1, s2) -> s1.isEmpty() ? s2 : s1 + " " + s2);
+        System.out.println(sentence); // Java is awesome
+    }
+}
+
+class Account {
+    private String id;
+    private double balance;
+    
+    public Account(String id) {
+        this.id = id;
+    }
+    
+    public String getId() { return id; }
+    public double getBalance() { return balance; }
+    public void setBalance(double balance) { this.balance = balance; }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Runnable -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>1.10 Runnable - No Input, No Output</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> Represents a task that can be executed (typically in a thread).</p>
+                            <p><strong>Functional Method:</strong> <code>void run()</code></p>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Runnable Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.*;
+
+public class RunnableExample {
+    public static void main(String[] args) throws InterruptedException {
+        // Lambda expression
+        Runnable task = () -> System.out.println("Task executed by: " + 
+            Thread.currentThread().getName());
+        
+        // Execute in new thread
+        Thread thread = new Thread(task);
+        thread.start();
+        thread.join();
+        
+        // Method reference
+        Runnable printHello = () -> System.out.println("Hello");
+        printHello.run();
+        
+        // ExecutorService usage
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        
+        Runnable task1 = () -> {
+            System.out.println("Task 1 running on: " + Thread.currentThread().getName());
+            try { Thread.sleep(1000); } catch (InterruptedException e) { }
+        };
+        
+        Runnable task2 = () -> {
+            System.out.println("Task 2 running on: " + Thread.currentThread().getName());
+            try { Thread.sleep(1000); } catch (InterruptedException e) { }
+        };
+        
+        executor.submit(task1);
+        executor.submit(task2);
+        
+        executor.shutdown();
+        executor.awaitTermination(5, TimeUnit.SECONDS);
+        
+        // Real-world example: Background job
+        Runnable emailSender = () -> {
+            System.out.println("Sending emails...");
+            try {
+                Thread.sleep(2000);
+                System.out.println("Emails sent successfully!");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        };
+        
+        Runnable reportGenerator = () -> {
+            System.out.println("Generating report...");
+            try {
+                Thread.sleep(1500);
+                System.out.println("Report generated!");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        };
+        
+        ExecutorService backgroundExecutor = Executors.newCachedThreadPool();
+        backgroundExecutor.submit(emailSender);
+        backgroundExecutor.submit(reportGenerator);
+        
+        backgroundExecutor.shutdown();
+        backgroundExecutor.awaitTermination(10, TimeUnit.SECONDS);
+        
+        System.out.println("All background jobs completed!");
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Callable -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>1.11 Callable&lt;V&gt; - Returns Result & Throws Exception</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> Similar to Runnable but can return a result and throw checked exceptions.</p>
+                            <p><strong>Functional Method:</strong> <code>V call() throws Exception</code></p>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Callable Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.*;
+import java.util.List;
+import java.util.ArrayList;
+
+public class CallableExample {
+    public static void main(String[] args) throws Exception {
+        // Lambda expression
+        Callable&lt;Integer&gt; task = () -> {
+            Thread.sleep(1000);
+            return 42;
+        };
+        
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        Future&lt;Integer&gt; future = executor.submit(task);
+        
+        System.out.println("Waiting for result...");
+        Integer result = future.get(); // Blocking call
+        System.out.println("Result: " + result);
+        
+        executor.shutdown();
+        
+        // Multiple Callable tasks
+        ExecutorService multiExecutor = Executors.newFixedThreadPool(3);
+        
+        Callable&lt;String&gt; downloadTask1 = () -> {
+            Thread.sleep(1000);
+            return "Data from source 1";
+        };
+        
+        Callable&lt;String&gt; downloadTask2 = () -> {
+            Thread.sleep(1500);
+            return "Data from source 2";
+        };
+        
+        Callable&lt;String&gt; downloadTask3 = () -> {
+            Thread.sleep(800);
+            return "Data from source 3";
+        };
+        
+        List&lt;Callable&lt;String&gt;&gt; tasks = List.of(downloadTask1, downloadTask2, downloadTask3);
+        List&lt;Future&lt;String&gt;&gt; futures = multiExecutor.invokeAll(tasks);
+        
+        for (Future&lt;String&gt; f : futures) {
+            System.out.println(f.get());
+        }
+        
+        multiExecutor.shutdown();
+        
+        // Real-world example: API calls with timeout
+        ExecutorService apiExecutor = Executors.newCachedThreadPool();
+        
+        Callable&lt;APIResponse&gt; apiCall = () -> {
+            Thread.sleep(2000); // Simulate API call
+            return new APIResponse(200, "Success", "{\"data\": \"value\"}");
+        };
+        
+        Future&lt;APIResponse&gt; apiFuture = apiExecutor.submit(apiCall);
+        
+        try {
+            APIResponse response = apiFuture.get(3, TimeUnit.SECONDS);
+            System.out.println("API Response: " + response);
+        } catch (TimeoutException e) {
+            System.out.println("API call timed out!");
+            apiFuture.cancel(true);
+        }
+        
+        apiExecutor.shutdown();
+        
+        // invokeAny - returns first completed result
+        ExecutorService raceExecutor = Executors.newFixedThreadPool(3);
+        
+        List&lt;Callable&lt;String&gt;&gt; raceTasks = List.of(
+            () -> { Thread.sleep(2000); return "Slow"; },
+            () -> { Thread.sleep(500); return "Fast"; },
+            () -> { Thread.sleep(1000); return "Medium"; }
+        );
+        
+        String firstResult = raceExecutor.invokeAny(raceTasks);
+        System.out.println("First result: " + firstResult); // Fast
+        
+        raceExecutor.shutdown();
+    }
+}
+
+class APIResponse {
+    private int statusCode;
+    private String message;
+    private String body;
+    
+    public APIResponse(int statusCode, String message, String body) {
+        this.statusCode = statusCode;
+        this.message = message;
+        this.body = body;
+    }
+    
+    @Override
+    public String toString() {
+        return "APIResponse{statusCode=" + statusCode + ", message='" + 
+               message + "', body='" + body + "'}";
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Comparison Table -->
+                <div class="info-box note" style="margin-top: 30px;">
+                    <div class="info-box-title">📊 Functional Interfaces Comparison</div>
+                </div>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Interface</th>
+                            <th>Method</th>
+                            <th>Input</th>
+                            <th>Output</th>
+                            <th>Use Case</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Predicate&lt;T&gt;</td>
+                            <td>test(T)</td>
+                            <td>T</td>
+                            <td>boolean</td>
+                            <td>Filtering, validation</td>
+                        </tr>
+                        <tr>
+                            <td>Function&lt;T,R&gt;</td>
+                            <td>apply(T)</td>
+                            <td>T</td>
+                            <td>R</td>
+                            <td>Transformation, mapping</td>
+                        </tr>
+                        <tr>
+                            <td>Consumer&lt;T&gt;</td>
+                            <td>accept(T)</td>
+                            <td>T</td>
+                            <td>void</td>
+                            <td>Side effects, printing</td>
+                        </tr>
+                        <tr>
+                            <td>Supplier&lt;T&gt;</td>
+                            <td>get()</td>
+                            <td>None</td>
+                            <td>T</td>
+                            <td>Factory, lazy initialization</td>
+                        </tr>
+                        <tr>
+                            <td>BiPredicate&lt;T,U&gt;</td>
+                            <td>test(T, U)</td>
+                            <td>T, U</td>
+                            <td>boolean</td>
+                            <td>Two-argument validation</td>
+                        </tr>
+                        <tr>
+                            <td>BiFunction&lt;T,U,R&gt;</td>
+                            <td>apply(T, U)</td>
+                            <td>T, U</td>
+                            <td>R</td>
+                            <td>Two-argument transformation</td>
+                        </tr>
+                        <tr>
+                            <td>BiConsumer&lt;T,U&gt;</td>
+                            <td>accept(T, U)</td>
+                            <td>T, U</td>
+                            <td>void</td>
+                            <td>Two-argument side effects</td>
+                        </tr>
+                        <tr>
+                            <td>UnaryOperator&lt;T&gt;</td>
+                            <td>apply(T)</td>
+                            <td>T</td>
+                            <td>T</td>
+                            <td>Same-type transformation</td>
+                        </tr>
+                        <tr>
+                            <td>BinaryOperator&lt;T&gt;</td>
+                            <td>apply(T, T)</td>
+                            <td>T, T</td>
+                            <td>T</td>
+                            <td>Reduction, aggregation</td>
+                        </tr>
+                        <tr>
+                            <td>Runnable</td>
+                            <td>run()</td>
+                            <td>None</td>
+                            <td>void</td>
+                            <td>Background tasks</td>
+                        </tr>
+                        <tr>
+                            <td>Callable&lt;V&gt;</td>
+                            <td>call()</td>
+                            <td>None</td>
+                            <td>V</td>
+                            <td>Async tasks with result</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            
+            <!-- Section 2: ThreadPoolExecutor -->
+            <section class="section" id="threadpool">
+                <h2 class="section-title">2. ThreadPoolExecutor</h2>
+                
+                <div class="info-box note">
+                    <div class="info-box-title">📌 What is ThreadPoolExecutor?</div>
+                    <p>ThreadPoolExecutor is a powerful implementation of ExecutorService that provides a pool of worker threads. It allows fine-grained control over thread pool behavior through constructor parameters.</p>
+                </div>
+                
+                <!-- Constructor -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>2.1 Constructor Parameters</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">ThreadPoolExecutor Constructor</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">public ThreadPoolExecutor(
+    int corePoolSize,              // Minimum number of threads
+    int maximumPoolSize,           // Maximum number of threads
+    long keepAliveTime,            // Idle thread timeout
+    TimeUnit unit,                 // Time unit for keepAliveTime
+    BlockingQueue&lt;Runnable&gt; workQueue,  // Task queue
+    ThreadFactory threadFactory,   // Thread creation factory (optional)
+    RejectedExecutionHandler handler    // Rejection policy (optional)
+)</code></pre>
+                            </div>
+                            
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>Parameter</th>
+                                        <th>Description</th>
+                                        <th>Typical Values</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>corePoolSize</td>
+                                        <td>Core threads kept alive even if idle</td>
+                                        <td>CPU count × 2 (for I/O-bound)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>maximumPoolSize</td>
+                                        <td>Max threads when queue is full</td>
+                                        <td>CPU count × 4</td>
+                                    </tr>
+                                    <tr>
+                                        <td>keepAliveTime</td>
+                                        <td>Time excess threads wait before termination</td>
+                                        <td>60 seconds</td>
+                                    </tr>
+                                    <tr>
+                                        <td>workQueue</td>
+                                        <td>Queue to hold tasks before execution</td>
+                                        <td>LinkedBlockingQueue, ArrayBlockingQueue</td>
+                                    </tr>
+                                    <tr>
+                                        <td>threadFactory</td>
+                                        <td>Factory for creating new threads</td>
+                                        <td>Executors.defaultThreadFactory()</td>
+                                    </tr>
+                                    <tr>
+                                        <td>handler</td>
+                                        <td>Handler for rejected tasks</td>
+                                        <td>AbortPolicy, CallerRunsPolicy</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Work Queues -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>2.2 Work Queues</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Work Queue Types</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.*;
+
+public class WorkQueueExample {
+    public static void main(String[] args) {
+        // 1. LinkedBlockingQueue - Unbounded queue
+        BlockingQueue&lt;Runnable&gt; unboundedQueue = new LinkedBlockingQueue&lt;&gt;();
+        ThreadPoolExecutor executor1 = new ThreadPoolExecutor(
+            2, 4, 60L, TimeUnit.SECONDS, unboundedQueue);
+        
+        // 2. ArrayBlockingQueue - Bounded queue
+        BlockingQueue&lt;Runnable&gt; boundedQueue = new ArrayBlockingQueue&lt;&gt;(10);
+        ThreadPoolExecutor executor2 = new ThreadPoolExecutor(
+            2, 4, 60L, TimeUnit.SECONDS, boundedQueue);
+        
+        // 3. SynchronousQueue - No queue (direct handoff)
+        BlockingQueue&lt;Runnable&gt; directHandoff = new SynchronousQueue&lt;&gt;();
+        ThreadPoolExecutor executor3 = new ThreadPoolExecutor(
+            0, Integer.MAX_VALUE, 60L, TimeUnit.SECONDS, directHandoff);
+        
+        // 4. PriorityBlockingQueue - Priority-based
+        BlockingQueue&lt;Runnable&gt; priorityQueue = new PriorityBlockingQueue&lt;&gt;();
+        ThreadPoolExecutor executor4 = new ThreadPoolExecutor(
+            2, 4, 60L, TimeUnit.SECONDS, priorityQueue);
+        
+        executor1.shutdown();
+        executor2.shutdown();
+        executor3.shutdown();
+        executor4.shutdown();
+    }
+}</code></pre>
+                            </div>
+                            
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>Queue Type</th>
+                                        <th>Behavior</th>
+                                        <th>Use Case</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>LinkedBlockingQueue</td>
+                                        <td>Unbounded, FIFO</td>
+                                        <td>Tasks can queue indefinitely</td>
+                                    </tr>
+                                    <tr>
+                                        <td>ArrayBlockingQueue</td>
+                                        <td>Bounded, FIFO</td>
+                                        <td>Limit queue size, trigger rejection</td>
+                                    </tr>
+                                    <tr>
+                                        <td>SynchronousQueue</td>
+                                        <td>No storage, direct handoff</td>
+                                        <td>Cached thread pools</td>
+                                    </tr>
+                                    <tr>
+                                        <td>PriorityBlockingQueue</td>
+                                        <td>Priority-based ordering</td>
+                                        <td>Task prioritization</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sizing Strategies -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>2.3 Thread Pool Sizing Strategies</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="info-box tip">
+                                <div class="info-box-title">💡 Sizing Formulas</div>
+                                <ul>
+                                    <li><strong>CPU-bound tasks:</strong> N<sub>threads</sub> = N<sub>CPU</sub> + 1</li>
+                                    <li><strong>I/O-bound tasks:</strong> N<sub>threads</sub> = N<sub>CPU</sub> × U<sub>CPU</sub> × (1 + W/C)</li>
+                                    <li>Where: U<sub>CPU</sub> = target CPU utilization, W = wait time, C = compute time</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Thread Pool Sizing</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.*;
+
+public class ThreadPoolSizingExample {
+    public static void main(String[] args) {
+        int cpuCount = Runtime.getRuntime().availableProcessors();
+        System.out.println("Available CPUs: " + cpuCount);
+        
+        // CPU-bound pool (compute-intensive tasks)
+        int cpuBoundPoolSize = cpuCount + 1;
+        ExecutorService cpuBoundPool = new ThreadPoolExecutor(
+            cpuBoundPoolSize,
+            cpuBoundPoolSize,
+            0L,
+            TimeUnit.MILLISECONDS,
+            new LinkedBlockingQueue&lt;&gt;()
+        );
+        
+        // I/O-bound pool (network, database operations)
+        int ioBoundPoolSize = cpuCount * 2; // Simple formula
+        ExecutorService ioBoundPool = new ThreadPoolExecutor(
+            ioBoundPoolSize,
+            ioBoundPoolSize * 2,
+            60L,
+            TimeUnit.SECONDS,
+            new LinkedBlockingQueue&lt;&gt;()
+        );
+        
+        // Mixed workload pool
+        ExecutorService mixedPool = new ThreadPoolExecutor(
+            cpuCount,
+            cpuCount * 3,
+            60L,
+            TimeUnit.SECONDS,
+            new ArrayBlockingQueue&lt;&gt;(100),
+            new ThreadPoolExecutor.CallerRunsPolicy()
+        );
+        
+        // Example: CPU-bound task
+        for (int i = 0; i < 10; i++) {
+            final int taskId = i;
+            cpuBoundPool.submit(() -> {
+                long sum = 0;
+                for (long j = 0; j < 1_000_000; j++) {
+                    sum += j;
+                }
+                System.out.println("CPU Task " + taskId + " result: " + sum);
+            });
+        }
+        
+        // Example: I/O-bound task
+        for (int i = 0; i < 20; i++) {
+            final int taskId = i;
+            ioBoundPool.submit(() -> {
+                try {
+                    Thread.sleep(1000); // Simulate I/O
+                    System.out.println("I/O Task " + taskId + " completed");
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+        }
+        
+        cpuBoundPool.shutdown();
+        ioBoundPool.shutdown();
+        mixedPool.shutdown();
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Rejection Policies -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>2.4 Rejection Policies</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Rejection Policy Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.*;
+
+public class RejectionPolicyExample {
+    public static void main(String[] args) throws InterruptedException {
+        // 1. AbortPolicy (default) - Throws RejectedExecutionException
+        ThreadPoolExecutor abortExecutor = new ThreadPoolExecutor(
+            1, 1, 0L, TimeUnit.MILLISECONDS,
+            new ArrayBlockingQueue&lt;&gt;(1),
+            new ThreadPoolExecutor.AbortPolicy()
+        );
+        
+        // 2. CallerRunsPolicy - Runs in caller's thread
+        ThreadPoolExecutor callerRunsExecutor = new ThreadPoolExecutor(
+            1, 1, 0L, TimeUnit.MILLISECONDS,
+            new ArrayBlockingQueue&lt;&gt;(1),
+            new ThreadPoolExecutor.CallerRunsPolicy()
+        );
+        
+        // 3. DiscardPolicy - Silently discards rejected task
+        ThreadPoolExecutor discardExecutor = new ThreadPoolExecutor(
+            1, 1, 0L, TimeUnit.MILLISECONDS,
+            new ArrayBlockingQueue&lt;&gt;(1),
+            new ThreadPoolExecutor.DiscardPolicy()
+        );
+        
+        // 4. DiscardOldestPolicy - Discards oldest unhandled task
+        ThreadPoolExecutor discardOldestExecutor = new ThreadPoolExecutor(
+            1, 1, 0L, TimeUnit.MILLISECONDS,
+            new ArrayBlockingQueue&lt;&gt;(1),
+            new ThreadPoolExecutor.DiscardOldestPolicy()
+        );
+        
+        // 5. Custom rejection handler
+        ThreadPoolExecutor customExecutor = new ThreadPoolExecutor(
+            1, 1, 0L, TimeUnit.MILLISECONDS,
+            new ArrayBlockingQueue&lt;&gt;(1),
+            new RejectedExecutionHandler() {
+                @Override
+                public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
+                    System.out.println("Task rejected: " + r.toString());
+                    // Custom logic: log, retry, queue elsewhere, etc.
+                }
+            }
+        );
+        
+        // Test CallerRunsPolicy
+        System.out.println("Testing CallerRunsPolicy:");
+        for (int i = 0; i < 5; i++) {
+            final int taskId = i;
+            callerRunsExecutor.submit(() -> {
+                System.out.println("Task " + taskId + " executed by: " + 
+                    Thread.currentThread().getName());
+                try { Thread.sleep(1000); } catch (InterruptedException e) { }
+            });
+        }
+        
+        callerRunsExecutor.shutdown();
+        callerRunsExecutor.awaitTermination(10, TimeUnit.SECONDS);
+        
+        customExecutor.shutdown();
+        discardOldestExecutor.shutdown();
+        discardExecutor.shutdown();
+        abortExecutor.shutdown();
+    }
+}</code></pre>
+                            </div>
+                            
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>Policy</th>
+                                        <th>Behavior</th>
+                                        <th>When to Use</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>AbortPolicy</td>
+                                        <td>Throws RejectedExecutionException</td>
+                                        <td>Fail-fast, let caller handle</td>
+                                    </tr>
+                                    <tr>
+                                        <td>CallerRunsPolicy</td>
+                                        <td>Runs in caller's thread</td>
+                                        <td>Provide graceful degradation</td>
+                                    </tr>
+                                    <tr>
+                                        <td>DiscardPolicy</td>
+                                        <td>Silently drops task</td>
+                                        <td>Non-critical tasks</td>
+                                    </tr>
+                                    <tr>
+                                        <td>DiscardOldestPolicy</td>
+                                        <td>Drops oldest unhandled task</td>
+                                        <td>When newer tasks are more important</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Custom Handler</td>
+                                        <td>Custom logic</td>
+                                        <td>Logging, metrics, retry logic</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Lifecycle & Monitoring -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>2.5 Lifecycle & Monitoring</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Complete ThreadPoolExecutor Example with Monitoring</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class ThreadPoolLifecycleExample {
+    public static void main(String[] args) throws InterruptedException {
+        // Custom thread factory with naming
+        AtomicInteger threadCounter = new AtomicInteger(0);
+        ThreadFactory customFactory = r -> {
+            Thread t = new Thread(r);
+            t.setName("Worker-" + threadCounter.incrementAndGet());
+            t.setDaemon(false);
+            return t;
+        };
+        
+        // Create monitored thread pool
+        ThreadPoolExecutor executor = new ThreadPoolExecutor(
+            2,                              // corePoolSize
+            4,                              // maximumPoolSize
+            60L,                            // keepAliveTime
+            TimeUnit.SECONDS,
+            new ArrayBlockingQueue&lt;&gt;(10),  // workQueue
+            customFactory,                  // threadFactory
+            new ThreadPoolExecutor.CallerRunsPolicy() // rejection handler
+        );
+        
+        // Enable core thread timeout
+        executor.allowCoreThreadTimeOut(true);
+        
+        // Monitor thread pool
+        ScheduledExecutorService monitor = Executors.newSingleThreadScheduledExecutor();
+        monitor.scheduleAtFixedRate(() -> {
+            System.out.println("\\n=== Thread Pool Statistics ===");
+            System.out.println("Active Threads: " + executor.getActiveCount());
+            System.out.println("Pool Size: " + executor.getPoolSize());
+            System.out.println("Core Pool Size: " + executor.getCorePoolSize());
+            System.out.println("Max Pool Size: " + executor.getMaximumPoolSize());
+            System.out.println("Task Count: " + executor.getTaskCount());
+            System.out.println("Completed Tasks: " + executor.getCompletedTaskCount());
+            System.out.println("Queue Size: " + executor.getQueue().size());
+            System.out.println("Queue Remaining Capacity: " + 
+                executor.getQueue().remainingCapacity());
+        }, 0, 2, TimeUnit.SECONDS);
+        
+        // Submit tasks
+        for (int i = 0; i < 15; i++) {
+            final int taskId = i;
+            executor.submit(() -> {
+                System.out.println("Executing Task " + taskId + " on " + 
+                    Thread.currentThread().getName());
+                try {
+                    Thread.sleep(3000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+        }
+        
+        // Lifecycle methods
+        System.out.println("\\nInitiating shutdown...");
+        executor.shutdown(); // Doesn't accept new tasks
+        
+        // Wait for termination
+        if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
+            System.out.println("Forcing shutdown...");
+            executor.shutdownNow(); // Interrupt running tasks
+        }
+        
+        System.out.println("\\nAll tasks completed!");
+        System.out.println("Is shutdown: " + executor.isShutdown());
+        System.out.println("Is terminated: " + executor.isTerminated());
+        
+        monitor.shutdown();
+    }
+}
+
+// Custom ThreadPoolExecutor with hooks
+class MonitoredThreadPoolExecutor extends ThreadPoolExecutor {
+    private final ThreadLocal&lt;Long&gt; startTime = new ThreadLocal&lt;&gt;();
+    
+    public MonitoredThreadPoolExecutor(int corePoolSize, int maximumPoolSize,
+                                       long keepAliveTime, TimeUnit unit,
+                                       BlockingQueue&lt;Runnable&gt; workQueue) {
+        super(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue);
+    }
+    
+    @Override
+    protected void beforeExecute(Thread t, Runnable r) {
+        super.beforeExecute(t, r);
+        startTime.set(System.nanoTime());
+        System.out.println("Starting task: " + r + " on thread: " + t.getName());
+    }
+    
+    @Override
+    protected void afterExecute(Runnable r, Throwable t) {
+        try {
+            long endTime = System.nanoTime();
+            long duration = endTime - startTime.get();
+            System.out.println("Completed task: " + r + 
+                " in " + TimeUnit.NANOSECONDS.toMillis(duration) + " ms");
+            if (t != null) {
+                System.err.println("Task failed with exception: " + t);
+            }
+        } finally {
+            super.afterExecute(r, t);
+        }
+    }
+    
+    @Override
+    protected void terminated() {
+        System.out.println("Thread pool terminated");
+    }
+}</code></pre>
+                            </div>
+                            
+                            <div class="info-box warning">
+                                <div class="info-box-title">⚠️ Important Lifecycle Methods</div>
+                                <ul>
+                                    <li><code>shutdown()</code> - Initiates orderly shutdown, no new tasks accepted</li>
+                                    <li><code>shutdownNow()</code> - Attempts to stop all executing tasks</li>
+                                    <li><code>awaitTermination()</code> - Blocks until all tasks complete or timeout</li>
+                                    <li><code>isShutdown()</code> - Returns true if shutdown initiated</li>
+                                    <li><code>isTerminated()</code> - Returns true if all tasks completed after shutdown</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section 3: Multithreading -->
+            <section class="section" id="multithreading">
+                <h2 class="section-title">3. Multithreading Fundamentals</h2>
+                
+                <!-- Thread Creation -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>3.1 Thread Creation - Extending Thread & Implementing Runnable</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Thread Creation Methods</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">public class ThreadCreationExample {
+    public static void main(String[] args) throws InterruptedException {
+        // Method 1: Extending Thread class
+        MyThread thread1 = new MyThread("Thread-1");
+        thread1.start();
+        
+        // Method 2: Implementing Runnable
+        Thread thread2 = new Thread(new MyRunnable(), "Thread-2");
+        thread2.start();
+        
+        // Method 3: Anonymous class
+        Thread thread3 = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                System.out.println("Anonymous runnable on " + 
+                    Thread.currentThread().getName());
+            }
+        }, "Thread-3");
+        thread3.start();
+        
+        // Method 4: Lambda expression
+        Thread thread4 = new Thread(() -> 
+            System.out.println("Lambda runnable on " + 
+                Thread.currentThread().getName()), "Thread-4");
+        thread4.start();
+        
+        // Wait for all threads to complete
+        thread1.join();
+        thread2.join();
+        thread3.join();
+        thread4.join();
+        
+        System.out.println("All threads completed!");
+    }
+}
+
+class MyThread extends Thread {
+    public MyThread(String name) {
+        super(name);
+    }
+    
+    @Override
+    public void run() {
+        System.out.println("Extending Thread: " + getName());
+        for (int i = 0; i < 3; i++) {
+            System.out.println(getName() + " - iteration " + i);
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+}
+
+class MyRunnable implements Runnable {
+    @Override
+    public void run() {
+        System.out.println("Implementing Runnable: " + 
+            Thread.currentThread().getName());
+        for (int i = 0; i < 3; i++) {
+            System.out.println(Thread.currentThread().getName() + 
+                " - iteration " + i);
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+}</code></pre>
+                            </div>
+                            
+                            <div class="info-box tip">
+                                <div class="info-box-title">💡 Runnable vs Thread</div>
+                                <p><strong>Prefer Runnable:</strong> Better design (separation of concerns), allows extending other classes, can be used with ExecutorService, more flexible.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Callable & Future -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>3.2 Callable & Future</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Callable & Future Example</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.*;
+import java.util.List;
+import java.util.ArrayList;
+
+public class CallableFutureExample {
+    public static void main(String[] args) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+        
+        // Single Callable task
+        Callable&lt;Integer&gt; sumTask = () -> {
+            int sum = 0;
+            for (int i = 1; i <= 100; i++) {
+                sum += i;
+            }
+            return sum;
+        };
+        
+        Future&lt;Integer&gt; future = executor.submit(sumTask);
+        
+        System.out.println("Doing other work while task executes...");
+        
+        // Check if done
+        while (!future.isDone()) {
+            System.out.println("Task still running...");
+            Thread.sleep(100);
+        }
+        
+        // Get result (blocking)
+        Integer result = future.get();
+        System.out.println("Sum: " + result);
+        
+        // Multiple tasks with invokeAll
+        List&lt;Callable&lt;String&gt;&gt; tasks = new ArrayList&lt;&gt;();
+        for (int i = 1; i <= 5; i++) {
+            final int taskId = i;
+            tasks.add(() -> {
+                Thread.sleep(taskId * 100);
+                return "Task " + taskId + " result";
+            });
+        }
+        
+        List&lt;Future&lt;String&gt;&gt; futures = executor.invokeAll(tasks);
+        
+        for (Future&lt;String&gt; f : futures) {
+            System.out.println(f.get());
+        }
+        
+        // invokeAny - returns first completed result
+        String firstResult = executor.invokeAny(tasks);
+        System.out.println("First completed: " + firstResult);
+        
+        // Future with timeout
+        Callable&lt;String&gt; longTask = () -> {
+            Thread.sleep(5000);
+            return "Long task result";
+        };
+        
+        Future&lt;String&gt; longFuture = executor.submit(longTask);
+        
+        try {
+            String timeoutResult = longFuture.get(2, TimeUnit.SECONDS);
+            System.out.println(timeoutResult);
+        } catch (TimeoutException e) {
+            System.out.println("Task timed out!");
+            longFuture.cancel(true);
+        }
+        
+        // Cancel task
+        Callable&lt;String&gt; cancelTask = () -> {
+            for (int i = 0; i < 10; i++) {
+                if (Thread.interrupted()) {
+                    throw new InterruptedException("Task was cancelled");
+                }
+                Thread.sleep(500);
+            }
+            return "Should not reach here";
+        };
+        
+        Future&lt;String&gt; cancelFuture = executor.submit(cancelTask);
+        Thread.sleep(1000);
+        cancelFuture.cancel(true); // mayInterruptIfRunning = true
+        
+        System.out.println("Is cancelled: " + cancelFuture.isCancelled());
+        
+        executor.shutdown();
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Synchronization -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>3.3 Synchronization - synchronized keyword</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Synchronized Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">public class SynchronizedExample {
+    private int counter = 0;
+    private final Object lock = new Object();
+    
+    // 1. Synchronized method (instance lock)
+    public synchronized void incrementSync() {
+        counter++;
+    }
+    
+    // 2. Synchronized static method (class lock)
+    public static synchronized void staticMethod() {
+        System.out.println("Static synchronized method");
+    }
+    
+    // 3. Synchronized block (instance lock)
+    public void incrementBlock() {
+        synchronized (this) {
+            counter++;
+        }
+    }
+    
+    // 4. Synchronized block (custom lock)
+    public void incrementCustomLock() {
+        synchronized (lock) {
+            counter++;
+        }
+    }
+    
+    public int getCounter() {
+        return counter;
+    }
+    
+    public static void main(String[] args) throws InterruptedException {
+        SynchronizedExample example = new SynchronizedExample();
+        
+        // Without synchronization - race condition
+        Thread t1 = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                example.incrementSync();
+            }
+        });
+        
+        Thread t2 = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                example.incrementSync();
+            }
+        });
+        
+        t1.start();
+        t2.start();
+        t1.join();
+        t2.join();
+        
+        System.out.println("Final counter: " + example.getCounter()); // 2000
+        
+        // Real-world example: Bank Account
+        BankAccount account = new BankAccount(1000);
+        
+        Thread deposit = new Thread(() -> {
+            for (int i = 0; i < 5; i++) {
+                account.deposit(100);
+                try { Thread.sleep(100); } catch (InterruptedException e) { }
+            }
+        });
+        
+        Thread withdraw = new Thread(() -> {
+            for (int i = 0; i < 5; i++) {
+                account.withdraw(50);
+                try { Thread.sleep(100); } catch (InterruptedException e) { }
+            }
+        });
+        
+        deposit.start();
+        withdraw.start();
+        deposit.join();
+        withdraw.join();
+        
+        System.out.println("Final balance: " + account.getBalance()); // 1250
+    }
+}
+
+class BankAccount {
+    private double balance;
+    
+    public BankAccount(double initialBalance) {
+        this.balance = initialBalance;
+    }
+    
+    public synchronized void deposit(double amount) {
+        System.out.println("Depositing: " + amount);
+        balance += amount;
+        System.out.println("Balance after deposit: " + balance);
+    }
+    
+    public synchronized void withdraw(double amount) {
+        if (balance >= amount) {
+            System.out.println("Withdrawing: " + amount);
+            balance -= amount;
+            System.out.println("Balance after withdrawal: " + balance);
+        } else {
+            System.out.println("Insufficient funds");
+        }
+    }
+    
+    public synchronized double getBalance() {
+        return balance;
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ReentrantLock -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>3.4 ReentrantLock</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">ReentrantLock Example</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.TimeUnit;
+
+public class ReentrantLockExample {
+    private final Lock lock = new ReentrantLock();
+    private final Lock fairLock = new ReentrantLock(true); // Fair lock
+    private int counter = 0;
+    
+    public void increment() {
+        lock.lock(); // Acquire lock
+        try {
+            counter++;
+        } finally {
+            lock.unlock(); // Always unlock in finally
+        }
+    }
+    
+    public void tryLockExample() {
+        if (lock.tryLock()) { // Non-blocking attempt
+            try {
+                counter++;
+                System.out.println("Lock acquired");
+            } finally {
+                lock.unlock();
+            }
+        } else {
+            System.out.println("Could not acquire lock");
+        }
+    }
+    
+    public void tryLockWithTimeout() throws InterruptedException {
+        if (lock.tryLock(1, TimeUnit.SECONDS)) {
+            try {
+                counter++;
+                System.out.println("Lock acquired with timeout");
+            } finally {
+                lock.unlock();
+            }
+        } else {
+            System.out.println("Timeout waiting for lock");
+        }
+    }
+    
+    public void lockInterruptibly() throws InterruptedException {
+        lock.lockInterruptibly(); // Can be interrupted while waiting
+        try {
+            counter++;
+        } finally {
+            lock.unlock();
+        }
+    }
+    
+    public int getCounter() {
+        return counter;
+    }
+    
+    public static void main(String[] args) throws InterruptedException {
+        ReentrantLockExample example = new ReentrantLockExample();
+        
+        // Multiple threads incrementing
+        Thread t1 = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                example.increment();
+            }
+        });
+        
+        Thread t2 = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                example.increment();
+            }
+        });
+        
+        t1.start();
+        t2.start();
+        t1.join();
+        t2.join();
+        
+        System.out.println("Counter: " + example.getCounter());
+        
+        // Real-world example: Resource pool
+        ResourcePool pool = new ResourcePool(3);
+        
+        for (int i = 0; i < 5; i++) {
+            final int threadId = i;
+            new Thread(() -> {
+                Resource resource = pool.acquire();
+                System.out.println("Thread " + threadId + " acquired: " + resource);
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                pool.release(resource);
+                System.out.println("Thread " + threadId + " released: " + resource);
+            }).start();
+        }
+    }
+}
+
+class ResourcePool {
+    private final Lock lock = new ReentrantLock();
+    private final java.util.Queue&lt;Resource&gt; available = new java.util.LinkedList&lt;&gt;();
+    
+    public ResourcePool(int size) {
+        for (int i = 0; i < size; i++) {
+            available.add(new Resource("Resource-" + i));
+        }
+    }
+    
+    public Resource acquire() {
+        lock.lock();
+        try {
+            while (available.isEmpty()) {
+                // Wait for resource (should use Condition in real code)
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+            return available.poll();
+        } finally {
+            lock.unlock();
+        }
+    }
+    
+    public void release(Resource resource) {
+        lock.lock();
+        try {
+            available.add(resource);
+        } finally {
+            lock.unlock();
+        }
+    }
+}
+
+class Resource {
+    private final String name;
+    
+    public Resource(String name) {
+        this.name = name;
+    }
+    
+    @Override
+    public String toString() {
+        return name;
+    }
+}</code></pre>
+                            </div>
+                            
+                            <div class="info-box tip">
+                                <div class="info-box-title">💡 ReentrantLock vs synchronized</div>
+                                <ul>
+                                    <li><strong>ReentrantLock advantages:</strong> tryLock(), lockInterruptibly(), fair locks, multiple condition variables</li>
+                                    <li><strong>synchronized advantages:</strong> Simpler syntax, automatic unlock, JVM optimizations</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ReadWriteLock -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>3.5 ReadWriteLock</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">ReadWriteLock Example</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.HashMap;
+import java.util.Map;
+
+public class ReadWriteLockExample {
+    public static void main(String[] args) throws InterruptedException {
+        Cache cache = new Cache();
+        
+        // Writer threads
+        for (int i = 0; i < 3; i++) {
+            final int id = i;
+            new Thread(() -> {
+                for (int j = 0; j < 5; j++) {
+                    cache.put("key-" + id, "value-" + id + "-" + j);
+                    try { Thread.sleep(100); } catch (InterruptedException e) { }
+                }
+            }, "Writer-" + i).start();
+        }
+        
+        // Reader threads
+        for (int i = 0; i < 10; i++) {
+            final int id = i;
+            new Thread(() -> {
+                for (int j = 0; j < 10; j++) {
+                    String value = cache.get("key-" + (id % 3));
+                    System.out.println(Thread.currentThread().getName() + 
+                        " read: " + value);
+                    try { Thread.sleep(50); } catch (InterruptedException e) { }
+                }
+            }, "Reader-" + i).start();
+        }
+    }
+}
+
+class Cache {
+    private final Map&lt;String, String&gt; map = new HashMap&lt;&gt;();
+    private final ReadWriteLock rwLock = new ReentrantReadWriteLock();
+    
+    public String get(String key) {
+        rwLock.readLock().lock(); // Multiple readers allowed
+        try {
+            Thread.sleep(10); // Simulate read operation
+            return map.get(key);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        } finally {
+            rwLock.readLock().unlock();
+        }
+    }
+    
+    public void put(String key, String value) {
+        rwLock.writeLock().lock(); // Exclusive write access
+        try {
+            System.out.println(Thread.currentThread().getName() + 
+                " writing: " + key + " = " + value);
+            Thread.sleep(50); // Simulate write operation
+            map.put(key, value);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            rwLock.writeLock().unlock();
+        }
+    }
+    
+    public void clear() {
+        rwLock.writeLock().lock();
+        try {
+            map.clear();
+        } finally {
+            rwLock.writeLock().unlock();
+        }
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Semaphore -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>3.6 Semaphore</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Semaphore Example</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.Semaphore;
+
+public class SemaphoreExample {
+    public static void main(String[] args) {
+        // Connection pool with max 3 connections
+        ConnectionPool pool = new ConnectionPool(3);
+        
+        for (int i = 0; i < 10; i++) {
+            final int userId = i;
+            new Thread(() -> {
+                pool.useConnection(userId);
+            }).start();
+        }
+    }
+}
+
+class ConnectionPool {
+    private final Semaphore semaphore;
+    private final int maxConnections;
+    
+    public ConnectionPool(int maxConnections) {
+        this.maxConnections = maxConnections;
+        this.semaphore = new Semaphore(maxConnections);
+    }
+    
+    public void useConnection(int userId) {
+        try {
+            System.out.println("User " + userId + " waiting for connection...");
+            semaphore.acquire(); // Blocks if no permits available
+            
+            System.out.println("User " + userId + " acquired connection. " +
+                "Available: " + semaphore.availablePermits());
+            
+            // Simulate using connection
+            Thread.sleep(2000);
+            
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            System.out.println("User " + userId + " releasing connection");
+            semaphore.release(); // Release permit
+        }
+    }
+}
+
+// Real-world example: Rate limiter
+class RateLimiter {
+    private final Semaphore semaphore;
+    
+    public RateLimiter(int requestsPerSecond) {
+        this.semaphore = new Semaphore(requestsPerSecond);
+        
+        // Refill permits every second
+        new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(1000);
+                    // Drain and refill
+                    semaphore.drainPermits();
+                    semaphore.release(requestsPerSecond);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }).start();
+    }
+    
+    public boolean tryAcquire() {
+        return semaphore.tryAcquire();
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CountDownLatch -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>3.7 CountDownLatch</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">CountDownLatch Example</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.CountDownLatch;
+
+public class CountDownLatchExample {
+    public static void main(String[] args) throws InterruptedException {
+        int numServices = 3;
+        CountDownLatch startLatch = new CountDownLatch(1); // Start gate
+        CountDownLatch doneLatch = new CountDownLatch(numServices); // Finish gate
+        
+        // Start services
+        for (int i = 0; i < numServices; i++) {
+            final int serviceId = i;
+            new Thread(() -> {
+                try {
+                    System.out.println("Service " + serviceId + " ready");
+                    startLatch.await(); // Wait for start signal
+                    
+                    System.out.println("Service " + serviceId + " running");
+                    Thread.sleep((serviceId + 1) * 1000);
+                    
+                    System.out.println("Service " + serviceId + " completed");
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } finally {
+                    doneLatch.countDown(); // Signal completion
+                }
+            }).start();
+        }
+        
+        Thread.sleep(2000);
+        System.out.println("Starting all services...");
+        startLatch.countDown(); // Release all waiting threads
+        
+        doneLatch.await(); // Wait for all services to complete
+        System.out.println("All services completed!");
+        
+        // Real-world example: Parallel testing
+        runParallelTests();
+    }
+    
+    public static void runParallelTests() throws InterruptedException {
+        int numTests = 5;
+        CountDownLatch latch = new CountDownLatch(numTests);
+        
+        for (int i = 0; i < numTests; i++) {
+            final int testId = i;
+            new Thread(() -> {
+                try {
+                    System.out.println("Running test " + testId);
+                    Thread.sleep(1000);
+                    System.out.println("Test " + testId + " passed");
+                } catch (Exception e) {
+                    System.err.println("Test " + testId + " failed");
+                } finally {
+                    latch.countDown();
+                }
+            }).start();
+        }
+        
+        latch.await(); // Wait for all tests
+        System.out.println("All tests completed!");
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CyclicBarrier -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>3.8 CyclicBarrier</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">CyclicBarrier Example</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.BrokenBarrierException;
+
+public class CyclicBarrierExample {
+    public static void main(String[] args) {
+        int numWorkers = 3;
+        
+        // Barrier action executed when all threads reach barrier
+        Runnable barrierAction = () -> 
+            System.out.println("All workers reached barrier! Processing batch...\\n");
+        
+        CyclicBarrier barrier = new CyclicBarrier(numWorkers, barrierAction);
+        
+        for (int i = 0; i < numWorkers; i++) {
+            new Thread(new Worker(i, barrier)).start();
+        }
+        
+        // Real-world example: Matrix multiplication
+        matrixMultiplicationExample();
+    }
+    
+    static void matrixMultiplicationExample() {
+        int numThreads = 4;
+        CyclicBarrier barrier = new CyclicBarrier(numThreads, () -> 
+            System.out.println("All threads computed their rows!"));
+        
+        for (int i = 0; i < numThreads; i++) {
+            final int threadId = i;
+            new Thread(() -> {
+                for (int round = 0; round < 3; round++) {
+                    try {
+                        System.out.println("Thread " + threadId + 
+                            " computing round " + round);
+                        Thread.sleep(1000);
+                        
+                        System.out.println("Thread " + threadId + 
+                            " waiting at barrier");
+                        barrier.await(); // Wait for others
+                        
+                    } catch (InterruptedException | BrokenBarrierException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+            }).start();
+        }
+    }
+}
+
+class Worker implements Runnable {
+    private final int id;
+    private final CyclicBarrier barrier;
+    
+    public Worker(int id, CyclicBarrier barrier) {
+        this.id = id;
+        this.barrier = barrier;
+    }
+    
+    @Override
+    public void run() {
+        try {
+            for (int i = 0; i < 3; i++) {
+                System.out.println("Worker " + id + " processing phase " + i);
+                Thread.sleep((id + 1) * 500);
+                
+                System.out.println("Worker " + id + " waiting at barrier");
+                barrier.await(); // Wait for all workers
+            }
+        } catch (InterruptedException | BrokenBarrierException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}</code></pre>
+                            </div>
+                            
+                            <div class="info-box note">
+                                <div class="info-box-title">🔄 CountDownLatch vs CyclicBarrier</div>
+                                <ul>
+                                    <li><strong>CountDownLatch:</strong> One-time use, count down to zero, threads can count down without waiting</li>
+                                    <li><strong>CyclicBarrier:</strong> Reusable, all threads must wait at barrier, can execute action when all arrive</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Phaser -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>3.9 Phaser</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Phaser Example</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.Phaser;
+
+public class PhaserExample {
+    public static void main(String[] args) {
+        Phaser phaser = new Phaser(1); // Register main thread
+        
+        // Create tasks
+        for (int i = 0; i < 3; i++) {
+            phaser.register(); // Register each task
+            new Thread(new PhaserTask(i, phaser)).start();
+        }
+        
+        // Phase 0
+        System.out.println("Main: Starting phase 0");
+        phaser.arriveAndAwaitAdvance();
+        
+        // Phase 1
+        System.out.println("Main: Starting phase 1");
+        phaser.arriveAndAwaitAdvance();
+        
+        // Phase 2
+        System.out.println("Main: Starting phase 2");
+        phaser.arriveAndAwaitAdvance();
+        
+        phaser.arriveAndDeregister(); // Deregister main thread
+        System.out.println("Main: All phases completed");
+    }
+}
+
+class PhaserTask implements Runnable {
+    private final int id;
+    private final Phaser phaser;
+    
+    public PhaserTask(int id, Phaser phaser) {
+        this.id = id;
+        this.phaser = phaser;
+    }
+    
+    @Override
+    public void run() {
+        try {
+            // Phase 0
+            System.out.println("Task " + id + " phase 0");
+            Thread.sleep(500);
+            phaser.arriveAndAwaitAdvance();
+            
+            // Phase 1
+            System.out.println("Task " + id + " phase 1");
+            Thread.sleep(500);
+            phaser.arriveAndAwaitAdvance();
+            
+            // Phase 2
+            System.out.println("Task " + id + " phase 2");
+            Thread.sleep(500);
+            phaser.arriveAndAwaitAdvance();
+            
+            phaser.arriveAndDeregister();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Thread Communication -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>3.10 Thread Communication - wait(), notify(), notifyAll()</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">wait/notify Example - Producer-Consumer</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.LinkedList;
+import java.util.Queue;
+
+public class WaitNotifyExample {
+    public static void main(String[] args) {
+        SharedQueue queue = new SharedQueue(5);
+        
+        Thread producer = new Thread(() -> {
+            for (int i = 0; i < 10; i++) {
+                queue.produce(i);
+            }
+        }, "Producer");
+        
+        Thread consumer = new Thread(() -> {
+            for (int i = 0; i < 10; i++) {
+                queue.consume();
+            }
+        }, "Consumer");
+        
+        producer.start();
+        consumer.start();
+    }
+}
+
+class SharedQueue {
+    private final Queue&lt;Integer&gt; queue = new LinkedList&lt;&gt;();
+    private final int capacity;
+    
+    public SharedQueue(int capacity) {
+        this.capacity = capacity;
+    }
+    
+    public synchronized void produce(int value) {
+        while (queue.size() == capacity) {
+            try {
+                System.out.println("Queue full, producer waiting...");
+                wait(); // Release lock and wait
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        
+        queue.add(value);
+        System.out.println("Produced: " + value + ", Queue size: " + queue.size());
+        notifyAll(); // Notify waiting consumers
+    }
+    
+    public synchronized void consume() {
+        while (queue.isEmpty()) {
+            try {
+                System.out.println("Queue empty, consumer waiting...");
+                wait(); // Release lock and wait
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        
+        int value = queue.poll();
+        System.out.println("Consumed: " + value + ", Queue size: " + queue.size());
+        notifyAll(); // Notify waiting producers
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- volatile & Atomic -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>3.11 volatile & Atomic Variables</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">volatile & Atomic Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.atomic.*;
+
+public class VolatileAtomicExample {
+    // volatile ensures visibility across threads
+    private volatile boolean running = true;
+    
+    // Atomic variables for lock-free thread-safe operations
+    private AtomicInteger atomicCounter = new AtomicInteger(0);
+    private AtomicLong atomicLong = new AtomicLong(0L);
+    private AtomicBoolean atomicBoolean = new AtomicBoolean(false);
+    private AtomicReference&lt;String&gt; atomicRef = new AtomicReference&lt;&gt;("initial");
+    
+    public void volatileExample() throws InterruptedException {
+        Thread worker = new Thread(() -> {
+            System.out.println("Worker started");
+            while (running) {
+                // Do work
+            }
+            System.out.println("Worker stopped");
+        });
+        
+        worker.start();
+        Thread.sleep(1000);
+        running = false; // Visible to worker thread immediately
+        worker.join();
+    }
+    
+    public void atomicIntegerExample() throws InterruptedException {
+        Thread[] threads = new Thread[10];
+        
+        for (int i = 0; i < 10; i++) {
+            threads[i] = new Thread(() -> {
+                for (int j = 0; j < 1000; j++) {
+                    atomicCounter.incrementAndGet(); // Thread-safe increment
+                    atomicCounter.addAndGet(5);      // Add 5
+                    atomicCounter.getAndIncrement(); // Get then increment
+                }
+            });
+            threads[i].start();
+        }
+        
+        for (Thread t : threads) {
+            t.join();
+        }
+        
+        System.out.println("Atomic counter: " + atomicCounter.get());
+    }
+    
+    public void atomicReferenceExample() {
+        // Compare-and-swap operation
+        boolean updated = atomicRef.compareAndSet("initial", "updated");
+        System.out.println("Updated: " + updated); // true
+        System.out.println("Value: " + atomicRef.get()); // updated
+        
+        // Won't update because current value is not "initial"
+        updated = atomicRef.compareAndSet("initial", "failed");
+        System.out.println("Updated: " + updated); // false
+    }
+    
+    public static void main(String[] args) throws InterruptedException {
+        VolatileAtomicExample example = new VolatileAtomicExample();
+        example.volatileExample();
+        example.atomicIntegerExample();
+        example.atomicReferenceExample();
+        
+        // AtomicIntegerArray
+        AtomicIntegerArray array = new AtomicIntegerArray(10);
+        array.set(0, 100);
+        array.compareAndSet(0, 100, 200);
+        System.out.println("Array[0]: " + array.get(0));
+        
+        // LongAdder - better performance for high contention
+        LongAdder adder = new LongAdder();
+        adder.increment();
+        adder.add(10);
+        System.out.println("LongAdder sum: " + adder.sum());
+    }
+}
+
+// Real-world example: Thread-safe counter
+class Counter {
+    private final AtomicInteger count = new AtomicInteger(0);
+    
+    public int increment() {
+        return count.incrementAndGet();
+    }
+    
+    public int decrement() {
+        return count.decrementAndGet();
+    }
+    
+    public int get() {
+        return count.get();
+    }
+}</code></pre>
+                            </div>
+                            
+                            <div class="info-box warning">
+                                <div class="info-box-title">⚠️ volatile vs Atomic</div>
+                                <ul>
+                                    <li><strong>volatile:</strong> Ensures visibility, prevents reordering, but NOT atomic operations</li>
+                                    <li><strong>Atomic:</strong> Provides atomic operations (CAS), better for counters and references</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section 4: ForkJoinPool -->
+            <section class="section" id="forkjoin">
+                <h2 class="section-title">4. ForkJoinPool - Work Stealing</h2>
+                
+                <div class="info-box note">
+                    <div class="info-box-title">📌 What is ForkJoinPool?</div>
+                    <p>ForkJoinPool is designed for divide-and-conquer tasks. It uses work-stealing algorithm where idle threads steal tasks from busy threads, maximizing CPU utilization for parallel processing.</p>
+                </div>
+                
+                <!-- RecursiveTask -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>4.1 RecursiveTask&lt;V&gt; - Returns Result</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">RecursiveTask Example - Array Sum</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.RecursiveTask;
+import java.util.concurrent.ForkJoinPool;
+
+public class RecursiveTaskExample {
+    public static void main(String[] args) {
+        int[] array = new int[10000];
+        for (int i = 0; i < array.length; i++) {
+            array[i] = i + 1;
+        }
+        
+        ForkJoinPool pool = new ForkJoinPool();
+        
+        SumTask task = new SumTask(array, 0, array.length);
+        long startTime = System.currentTimeMillis();
+        Long result = pool.invoke(task);
+        long endTime = System.currentTimeMillis();
+        
+        System.out.println("Sum: " + result);
+        System.out.println("Time: " + (endTime - startTime) + " ms");
+        System.out.println("Parallelism: " + pool.getParallelism());
+        System.out.println("Steal count: " + pool.getStealCount());
+        
+        pool.shutdown();
+    }
+}
+
+class SumTask extends RecursiveTask&lt;Long&gt; {
+    private static final int THRESHOLD = 1000;
+    private final int[] array;
+    private final int start;
+    private final int end;
+    
+    public SumTask(int[] array, int start, int end) {
+        this.array = array;
+        this.start = start;
+        this.end = end;
+    }
+    
+    @Override
+    protected Long compute() {
+        int length = end - start;
+        
+        // Base case: compute directly
+        if (length <= THRESHOLD) {
+            long sum = 0;
+            for (int i = start; i < end; i++) {
+                sum += array[i];
+            }
+            return sum;
+        }
+        
+        // Recursive case: split task
+        int mid = start + length / 2;
+        SumTask leftTask = new SumTask(array, start, mid);
+        SumTask rightTask = new SumTask(array, mid, end);
+        
+        // Fork left task to run in parallel
+        leftTask.fork();
+        
+        // Compute right task in current thread
+        Long rightResult = rightTask.compute();
+        
+        // Join left task result
+        Long leftResult = leftTask.join();
+        
+        return leftResult + rightResult;
+    }
+}
+
+// Fibonacci example
+class FibonacciTask extends RecursiveTask&lt;Integer&gt; {
+    private final int n;
+    
+    public FibonacciTask(int n) {
+        this.n = n;
+    }
+    
+    @Override
+    protected Integer compute() {
+        if (n <= 1) {
+            return n;
+        }
+        
+        FibonacciTask f1 = new FibonacciTask(n - 1);
+        FibonacciTask f2 = new FibonacciTask(n - 2);
+        
+        f1.fork();
+        int result2 = f2.compute();
+        int result1 = f1.join();
+        
+        return result1 + result2;
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- RecursiveAction -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>4.2 RecursiveAction - No Result</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">RecursiveAction Example - Array Increment</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.RecursiveAction;
+import java.util.concurrent.ForkJoinPool;
+import java.util.Arrays;
+
+public class RecursiveActionExample {
+    public static void main(String[] args) {
+        int[] array = new int[1000];
+        Arrays.fill(array, 1);
+        
+        ForkJoinPool pool = ForkJoinPool.commonPool();
+        
+        IncrementTask task = new IncrementTask(array, 0, array.length, 10);
+        pool.invoke(task);
+        
+        System.out.println("First element: " + array[0]);
+        System.out.println("Last element: " + array[array.length - 1]);
+    }
+}
+
+class IncrementTask extends RecursiveAction {
+    private static final int THRESHOLD = 100;
+    private final int[] array;
+    private final int start;
+    private final int end;
+    private final int increment;
+    
+    public IncrementTask(int[] array, int start, int end, int increment) {
+        this.array = array;
+        this.start = start;
+        this.end = end;
+        this.increment = increment;
+    }
+    
+    @Override
+    protected void compute() {
+        int length = end - start;
+        
+        if (length <= THRESHOLD) {
+            // Base case: process directly
+            for (int i = start; i < end; i++) {
+                array[i] += increment;
+            }
+        } else {
+            // Recursive case: split
+            int mid = start + length / 2;
+            IncrementTask left = new IncrementTask(array, start, mid, increment);
+            IncrementTask right = new IncrementTask(array, mid, end, increment);
+            
+            invokeAll(left, right); // Fork both and wait
+        }
+    }
+}
+
+// Quick Sort example
+class QuickSortTask extends RecursiveAction {
+    private final int[] array;
+    private final int start;
+    private final int end;
+    
+    public QuickSortTask(int[] array, int start, int end) {
+        this.array = array;
+        this.start = start;
+        this.end = end;
+    }
+    
+    @Override
+    protected void compute() {
+        if (start < end) {
+            int pivotIndex = partition(array, start, end);
+            
+            QuickSortTask left = new QuickSortTask(array, start, pivotIndex - 1);
+            QuickSortTask right = new QuickSortTask(array, pivotIndex + 1, end);
+            
+            invokeAll(left, right);
+        }
+    }
+    
+    private int partition(int[] array, int start, int end) {
+        int pivot = array[end];
+        int i = start - 1;
+        
+        for (int j = start; j < end; j++) {
+            if (array[j] <= pivot) {
+                i++;
+                int temp = array[i];
+                array[i] = array[j];
+                array[j] = temp;
+            }
+        }
+        
+        int temp = array[i + 1];
+        array[i + 1] = array[end];
+        array[end] = temp;
+        
+        return i + 1;
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Parallel Streams -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>4.3 Parallel Streams with ForkJoinPool</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Parallel Stream Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.concurrent.ForkJoinPool;
+
+public class ParallelStreamExample {
+    public static void main(String[] args) throws Exception {
+        // Parallel stream (uses common ForkJoinPool)
+        long sum = IntStream.rangeClosed(1, 1_000_000)
+            .parallel()
+            .sum();
+        System.out.println("Sum: " + sum);
+        
+        // Check if stream is parallel
+        List&lt;Integer&gt; numbers = IntStream.rangeClosed(1, 100)
+            .boxed()
+            .collect(Collectors.toList());
+        
+        boolean isParallel = numbers.stream()
+            .parallel()
+            .isParallel();
+        System.out.println("Is parallel: " + isParallel);
+        
+        // Process with parallel stream
+        List&lt;Integer&gt; doubled = numbers.parallelStream()
+            .map(n -> n * 2)
+            .collect(Collectors.toList());
+        
+        // Custom ForkJoinPool for parallel stream
+        ForkJoinPool customPool = new ForkJoinPool(4);
+        
+        long customSum = customPool.submit(() ->
+            IntStream.rangeClosed(1, 1000)
+                .parallel()
+                .sum()
+        ).get();
+        
+        System.out.println("Custom pool sum: " + customSum);
+        customPool.shutdown();
+        
+        // Performance comparison
+        performanceComparison();
+    }
+    
+    static void performanceComparison() {
+        List&lt;Integer&gt; numbers = IntStream.rangeClosed(1, 10_000_000)
+            .boxed()
+            .collect(Collectors.toList());
+        
+        // Sequential
+        long start = System.currentTimeMillis();
+        long sum1 = numbers.stream()
+            .mapToLong(n -> n * 2)
+            .sum();
+        long time1 = System.currentTimeMillis() - start;
+        
+        // Parallel
+        start = System.currentTimeMillis();
+        long sum2 = numbers.parallelStream()
+            .mapToLong(n -> n * 2)
+            .sum();
+        long time2 = System.currentTimeMillis() - start;
+        
+        System.out.println("Sequential: " + time1 + " ms");
+        System.out.println("Parallel: " + time2 + " ms");
+        System.out.println("Speedup: " + (double)time1 / time2 + "x");
+    }
+}</code></pre>
+                            </div>
+                            
+                            <div class="info-box warning">
+                                <div class="info-box-title">⚠️ When to Use Parallel Streams</div>
+                                <ul>
+                                    <li><strong>Use when:</strong> Large datasets, CPU-intensive operations, independent operations</li>
+                                    <li><strong>Avoid when:</strong> Small datasets, I/O operations, stateful operations, shared mutable state</li>
+                                    <li><strong>Overhead:</strong> Thread coordination overhead can make parallel slower for small tasks</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section 5: CompletableFuture -->
+            <section class="section" id="completablefuture">
+                <h2 class="section-title">5. CompletableFuture - Async Programming</h2>
+                
+                <div class="info-box note">
+                    <div class="info-box-title">📌 What is CompletableFuture?</div>
+                    <p>CompletableFuture is a powerful API for asynchronous programming, providing composable, non-blocking operations with extensive combinators for chaining and combining async tasks.</p>
+                </div>
+                
+                <!-- Creating CompletableFuture -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>5.1 Creating CompletableFuture</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Creating CompletableFuture</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+
+public class CompletableFutureCreation {
+    public static void main(String[] args) throws Exception {
+        // 1. Completed future
+        CompletableFuture&lt;String&gt; completed = 
+            CompletableFuture.completedFuture("Hello");
+        System.out.println(completed.get()); // Hello
+        
+        // 2. supplyAsync - returns value (uses ForkJoinPool.commonPool())
+        CompletableFuture&lt;String&gt; supply = CompletableFuture.supplyAsync(() -> {
+            try { Thread.sleep(1000); } catch (InterruptedException e) { }
+            return "Result from supplyAsync";
+        });
+        
+        System.out.println("Doing other work...");
+        System.out.println(supply.get()); // Blocks until complete
+        
+        // 3. runAsync - no return value
+        CompletableFuture&lt;Void&gt; run = CompletableFuture.runAsync(() -> {
+            System.out.println("Running async task");
+            try { Thread.sleep(500); } catch (InterruptedException e) { }
+        });
+        
+        run.get(); // Wait for completion
+        
+        // 4. Custom executor
+        java.util.concurrent.ExecutorService executor = 
+            java.util.concurrent.Executors.newFixedThreadPool(2);
+        
+        CompletableFuture&lt;String&gt; customExecutor = 
+            CompletableFuture.supplyAsync(() -> "Custom executor", executor);
+        
+        System.out.println(customExecutor.get());
+        
+        // 5. Manual completion
+        CompletableFuture&lt;String&gt; manual = new CompletableFuture&lt;&gt;();
+        
+        new Thread(() -> {
+            try {
+                Thread.sleep(1000);
+                manual.complete("Manually completed");
+            } catch (InterruptedException e) {
+                manual.completeExceptionally(e);
+            }
+        }).start();
+        
+        System.out.println(manual.get());
+        
+        executor.shutdown();
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Transformation Methods -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>5.2 Transformation - thenApply, thenCompose, thenCombine</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Transformation Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.CompletableFuture;
+
+public class CompletableFutureTransformation {
+    public static void main(String[] args) throws Exception {
+        // thenApply - transform result
+        CompletableFuture&lt;Integer&gt; future1 = CompletableFuture.supplyAsync(() -> 5)
+            .thenApply(n -> n * 2)
+            .thenApply(n -> n + 10);
+        
+        System.out.println("thenApply result: " + future1.get()); // 20
+        
+        // thenCompose - flatten nested CompletableFuture (like flatMap)
+        CompletableFuture&lt;String&gt; future2 = CompletableFuture.supplyAsync(() -> "Hello")
+            .thenCompose(str -> CompletableFuture.supplyAsync(() -> str + " World"));
+        
+        System.out.println("thenCompose result: " + future2.get()); // Hello World
+        
+        // thenCombine - combine two independent futures
+        CompletableFuture&lt;Integer&gt; futureA = CompletableFuture.supplyAsync(() -> {
+            sleep(1000);
+            return 10;
+        });
+        
+        CompletableFuture&lt;Integer&gt; futureB = CompletableFuture.supplyAsync(() -> {
+            sleep(1000);
+            return 20;
+        });
+        
+        CompletableFuture&lt;Integer&gt; combined = futureA.thenCombine(
+            futureB, 
+            (a, b) -> a + b
+        );
+        
+        System.out.println("thenCombine result: " + combined.get()); // 30
+        
+        // Real-world example: Fetch user and orders
+        CompletableFuture&lt;User&gt; userFuture = fetchUser(123);
+        
+        CompletableFuture&lt;UserProfile&gt; profileFuture = userFuture
+            .thenCompose(user -> fetchOrders(user.getId())
+                .thenApply(orders -> new UserProfile(user, orders)));
+        
+        UserProfile profile = profileFuture.get();
+        System.out.println("User profile: " + profile);
+    }
+    
+    static void sleep(long millis) {
+        try { Thread.sleep(millis); } catch (InterruptedException e) { }
+    }
+    
+    static CompletableFuture&lt;User&gt; fetchUser(int id) {
+        return CompletableFuture.supplyAsync(() -> {
+            sleep(500);
+            return new User(id, "John Doe");
+        });
+    }
+    
+    static CompletableFuture&lt;java.util.List&lt;String&gt;&gt; fetchOrders(int userId) {
+        return CompletableFuture.supplyAsync(() -> {
+            sleep(500);
+            return java.util.Arrays.asList("Order1", "Order2");
+        });
+    }
+}
+
+class UserProfile {
+    private User user;
+    private java.util.List&lt;String&gt; orders;
+    
+    public UserProfile(User user, java.util.List&lt;String&gt; orders) {
+        this.user = user;
+        this.orders = orders;
+    }
+    
+    @Override
+    public String toString() {
+        return "UserProfile{user=" + user + ", orders=" + orders + "}";
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>5.3 Actions - thenAccept, thenRun</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Action Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.CompletableFuture;
+
+public class CompletableFutureActions {
+    public static void main(String[] args) throws Exception {
+        // thenAccept - consume result (no return)
+        CompletableFuture&lt;Void&gt; future1 = CompletableFuture.supplyAsync(() -> "Hello")
+            .thenAccept(result -> System.out.println("Result: " + result));
+        
+        future1.get();
+        
+        // thenRun - execute after completion (ignores result)
+        CompletableFuture&lt;Void&gt; future2 = CompletableFuture.supplyAsync(() -> {
+            System.out.println("Computing...");
+            return 42;
+        }).thenRun(() -> System.out.println("Computation done!"));
+        
+        future2.get();
+        
+        // thenAcceptBoth - consume results of two futures
+        CompletableFuture&lt;Integer&gt; futureA = CompletableFuture.supplyAsync(() -> 10);
+        CompletableFuture&lt;Integer&gt; futureB = CompletableFuture.supplyAsync(() -> 20);
+        
+        futureA.thenAcceptBoth(futureB, (a, b) -> 
+            System.out.println("Sum: " + (a + b))
+        ).get();
+        
+        // runAfterBoth - run after both complete
+        futureA.runAfterBoth(futureB, () -> 
+            System.out.println("Both completed!")
+        ).get();
+        
+        // runAfterEither - run after either completes
+        CompletableFuture&lt;String&gt; slow = CompletableFuture.supplyAsync(() -> {
+            try { Thread.sleep(2000); } catch (InterruptedException e) { }
+            return "Slow";
+        });
+        
+        CompletableFuture&lt;String&gt; fast = CompletableFuture.supplyAsync(() -> {
+            try { Thread.sleep(500); } catch (InterruptedException e) { }
+            return "Fast";
+        });
+        
+        slow.runAfterEither(fast, () -> 
+            System.out.println("First one completed!")
+        ).get();
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Combining -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>5.4 Combining - allOf, anyOf</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Combining Multiple Futures</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.CompletableFuture;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class CompletableFutureCombining {
+    public static void main(String[] args) throws Exception {
+        // allOf - wait for all to complete
+        CompletableFuture&lt;String&gt; future1 = CompletableFuture.supplyAsync(() -> {
+            sleep(1000);
+            return "Task 1";
+        });
+        
+        CompletableFuture&lt;String&gt; future2 = CompletableFuture.supplyAsync(() -> {
+            sleep(2000);
+            return "Task 2";
+        });
+        
+        CompletableFuture&lt;String&gt; future3 = CompletableFuture.supplyAsync(() -> {
+            sleep(1500);
+            return "Task 3";
+        });
+        
+        CompletableFuture&lt;Void&gt; allFutures = CompletableFuture.allOf(
+            future1, future2, future3
+        );
+        
+        allFutures.get(); // Wait for all
+        
+        System.out.println(future1.get());
+        System.out.println(future2.get());
+        System.out.println(future3.get());
+        
+        // Collect results from allOf
+        List&lt;CompletableFuture&lt;String&gt;&gt; futures = List.of(future1, future2, future3);
+        
+        CompletableFuture&lt;List&lt;String&gt;&gt; allResults = CompletableFuture.allOf(
+            futures.toArray(new CompletableFuture[0])
+        ).thenApply(v -> 
+            futures.stream()
+                .map(CompletableFuture::join)
+                .collect(Collectors.toList())
+        );
+        
+        List&lt;String&gt; results = allResults.get();
+        System.out.println("All results: " + results);
+        
+        // anyOf - returns first completed
+        CompletableFuture&lt;String&gt; slow = CompletableFuture.supplyAsync(() -> {
+            sleep(3000);
+            return "Slow";
+        });
+        
+        CompletableFuture&lt;String&gt; fast = CompletableFuture.supplyAsync(() -> {
+            sleep(500);
+            return "Fast";
+        });
+        
+        CompletableFuture&lt;Object&gt; firstCompleted = CompletableFuture.anyOf(slow, fast);
+        System.out.println("First completed: " + firstCompleted.get()); // Fast
+        
+        // Real-world: Parallel API calls
+        parallelApiCallsExample();
+    }
+    
+    static void sleep(long millis) {
+        try { Thread.sleep(millis); } catch (InterruptedException e) { }
+    }
+    
+    static void parallelApiCallsExample() throws Exception {
+        long start = System.currentTimeMillis();
+        
+        CompletableFuture&lt;String&gt; weather = fetchWeather();
+        CompletableFuture&lt;String&gt; news = fetchNews();
+        CompletableFuture&lt;String&gt; stocks = fetchStocks();
+        
+        CompletableFuture.allOf(weather, news, stocks).join();
+        
+        System.out.println("\\nDashboard Data:");
+        System.out.println(weather.get());
+        System.out.println(news.get());
+        System.out.println(stocks.get());
+        
+        long duration = System.currentTimeMillis() - start;
+        System.out.println("Total time: " + duration + " ms (parallel execution)");
+    }
+    
+    static CompletableFuture&lt;String&gt; fetchWeather() {
+        return CompletableFuture.supplyAsync(() -> {
+            sleep(1000);
+            return "Weather: Sunny, 75°F";
+        });
+    }
+    
+    static CompletableFuture&lt;String&gt; fetchNews() {
+        return CompletableFuture.supplyAsync(() -> {
+            sleep(1500);
+            return "News: Breaking news headline";
+        });
+    }
+    
+    static CompletableFuture&lt;String&gt; fetchStocks() {
+        return CompletableFuture.supplyAsync(() -> {
+            sleep(800);
+            return "Stocks: AAPL $150, GOOGL $2800";
+        });
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Exception Handling -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>5.5 Exception Handling</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Exception Handling</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.CompletableFuture;
+
+public class CompletableFutureExceptions {
+    public static void main(String[] args) {
+        // exceptionally - handle exception and provide fallback
+        CompletableFuture&lt;String&gt; future1 = CompletableFuture.supplyAsync(() -> {
+            if (Math.random() > 0.5) {
+                throw new RuntimeException("Random failure!");
+            }
+            return "Success";
+        }).exceptionally(ex -> {
+            System.out.println("Exception: " + ex.getMessage());
+            return "Fallback value";
+        });
+        
+        System.out.println("Result 1: " + future1.join());
+        
+        // handle - process both result and exception
+        CompletableFuture&lt;String&gt; future2 = CompletableFuture.supplyAsync(() -> {
+            throw new RuntimeException("Error occurred");
+        }).handle((result, ex) -> {
+            if (ex != null) {
+                return "Handled exception: " + ex.getMessage();
+            }
+            return result;
+        });
+        
+        System.out.println("Result 2: " + future2.join());
+        
+        // whenComplete - perform action, doesn't transform result
+        CompletableFuture&lt;String&gt; future3 = CompletableFuture.supplyAsync(() -> "Data")
+            .whenComplete((result, ex) -> {
+                if (ex != null) {
+                    System.out.println("Failed with: " + ex);
+                } else {
+                    System.out.println("Succeeded with: " + result);
+                }
+            });
+        
+        future3.join();
+        
+        // Real-world: Retry logic
+        CompletableFuture&lt;String&gt; withRetry = retryAsync(() -> 
+            fetchDataWithFailure(), 3);
+        
+        System.out.println("Retry result: " + withRetry.join());
+    }
+    
+    static String fetchDataWithFailure() {
+        if (Math.random() > 0.7) {
+            return "Success!";
+        }
+        throw new RuntimeException("API call failed");
+    }
+    
+    static CompletableFuture&lt;String&gt; retryAsync(
+            java.util.function.Supplier&lt;String&gt; supplier, int maxRetries) {
+        
+        CompletableFuture&lt;String&gt; future = CompletableFuture.supplyAsync(supplier);
+        
+        for (int i = 0; i < maxRetries; i++) {
+            future = future.exceptionally(ex -> {
+                System.out.println("Retry after failure: " + ex.getMessage());
+                return supplier.get();
+            });
+        }
+        
+        return future;
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Real-world Example -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>5.6 Real-World Example - E-Commerce Checkout</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Complete Async Workflow</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.CompletableFuture;
+
+public class ECommerceCheckout {
+    public static void main(String[] args) throws Exception {
+        String userId = "user123";
+        String orderId = "order456";
+        
+        long start = System.currentTimeMillis();
+        
+        CompletableFuture&lt;String&gt; checkoutFuture = 
+            validateUser(userId)
+                .thenCompose(valid -> checkInventory(orderId))
+                .thenCompose(available -> processPayment(orderId))
+                .thenCompose(paymentId -> updateInventory(orderId))
+                .thenCompose(updated -> sendConfirmationEmail(userId))
+                .exceptionally(ex -> {
+                    System.err.println("Checkout failed: " + ex.getMessage());
+                    return "Checkout failed";
+                });
+        
+        String result = checkoutFuture.get();
+        long duration = System.currentTimeMillis() - start;
+        
+        System.out.println("\\nCheckout result: " + result);
+        System.out.println("Total time: " + duration + " ms");
+        
+        // Parallel optimizations
+        parallelCheckoutExample(userId, orderId);
+    }
+    
+    static CompletableFuture&lt;Boolean&gt; validateUser(String userId) {
+        return CompletableFuture.supplyAsync(() -> {
+            System.out.println("Validating user: " + userId);
+            sleep(500);
+            return true;
+        });
+    }
+    
+    static CompletableFuture&lt;Boolean&gt; checkInventory(String orderId) {
+        return CompletableFuture.supplyAsync(() -> {
+            System.out.println("Checking inventory for: " + orderId);
+            sleep(700);
+            return true;
+        });
+    }
+    
+    static CompletableFuture&lt;String&gt; processPayment(String orderId) {
+        return CompletableFuture.supplyAsync(() -> {
+            System.out.println("Processing payment for: " + orderId);
+            sleep(1000);
+            return "payment-" + System.currentTimeMillis();
+        });
+    }
+    
+    static CompletableFuture&lt;Boolean&gt; updateInventory(String orderId) {
+        return CompletableFuture.supplyAsync(() -> {
+            System.out.println("Updating inventory for: " + orderId);
+            sleep(500);
+            return true;
+        });
+    }
+    
+    static CompletableFuture&lt;String&gt; sendConfirmationEmail(String userId) {
+        return CompletableFuture.supplyAsync(() -> {
+            System.out.println("Sending email to: " + userId);
+            sleep(300);
+            return "Checkout successful!";
+        });
+    }
+    
+    static void parallelCheckoutExample(String userId, String orderId) 
+            throws Exception {
+        System.out.println("\\n--- Parallel Optimization ---");
+        long start = System.currentTimeMillis();
+        
+        // Run independent tasks in parallel
+        CompletableFuture&lt;Boolean&gt; userValidation = validateUser(userId);
+        CompletableFuture&lt;Boolean&gt; inventoryCheck = checkInventory(orderId);
+        
+        CompletableFuture&lt;String&gt; result = userValidation
+            .thenCombine(inventoryCheck, (valid, available) -> valid && available)
+            .thenCompose(allValid -> {
+                if (allValid) {
+                    return processPayment(orderId);
+                }
+                throw new RuntimeException("Validation failed");
+            })
+            .thenCompose(paymentId -> {
+                // Parallel post-payment tasks
+                CompletableFuture&lt;Boolean&gt; inventory = updateInventory(orderId);
+                CompletableFuture&lt;String&gt; email = sendConfirmationEmail(userId);
+                
+                return CompletableFuture.allOf(inventory, email)
+                    .thenApply(v -> "Optimized checkout complete!");
+            });
+        
+        System.out.println(result.get());
+        System.out.println("Optimized time: " + 
+            (System.currentTimeMillis() - start) + " ms");
+    }
+    
+    static void sleep(long millis) {
+        try { Thread.sleep(millis); } catch (InterruptedException e) { }
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section 6: Virtual Threads -->
+            <section class="section" id="virtual-threads">
+                <h2 class="section-title">6. Virtual Threads (Java 21+)</h2>
+                
+                <div class="info-box note">
+                    <div class="info-box-title">📌 What are Virtual Threads?</div>
+                    <p>Virtual threads (Project Loom) are lightweight threads managed by the JVM, not the OS. They dramatically reduce the cost of creating and switching threads, enabling millions of concurrent tasks.</p>
+                </div>
+                
+                <!-- Creating Virtual Threads -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>6.1 Creating Virtual Threads</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Virtual Thread Creation (Java 21+)</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+import java.time.Duration;
+
+public class VirtualThreadExample {
+    public static void main(String[] args) throws InterruptedException {
+        // Method 1: Thread.ofVirtual()
+        Thread vThread1 = Thread.ofVirtual().start(() -> {
+            System.out.println("Virtual thread: " + Thread.currentThread());
+        });
+        vThread1.join();
+        
+        // Method 2: Thread.startVirtualThread()
+        Thread vThread2 = Thread.startVirtualThread(() -> {
+            System.out.println("Started virtual thread");
+        });
+        vThread2.join();
+        
+        // Method 3: Virtual thread executor
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < 10; i++) {
+                final int taskId = i;
+                executor.submit(() -> {
+                    System.out.println("Task " + taskId + " on " + 
+                        Thread.currentThread());
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+            }
+        } // Auto-shutdown with try-with-resources
+        
+        // Method 4: Thread builder
+        Thread.Builder builder = Thread.ofVirtual().name("worker-", 0);
+        
+        Thread vThread3 = builder.unstarted(() -> 
+            System.out.println("Custom named virtual thread"));
+        vThread3.start();
+        vThread3.join();
+    }
+}
+
+// Comparing Platform vs Virtual threads
+class ThreadComparison {
+    public static void main(String[] args) throws Exception {
+        // Platform threads (traditional)
+        long start = System.currentTimeMillis();
+        try (ExecutorService executor = Executors.newFixedThreadPool(100)) {
+            for (int i = 0; i < 10_000; i++) {
+                executor.submit(() -> {
+                    try {
+                        Thread.sleep(Duration.ofSeconds(1));
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+            }
+        }
+        System.out.println("Platform threads time: " + 
+            (System.currentTimeMillis() - start) + " ms");
+        
+        // Virtual threads
+        start = System.currentTimeMillis();
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < 10_000; i++) {
+                executor.submit(() -> {
+                    try {
+                        Thread.sleep(Duration.ofSeconds(1));
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+            }
+        }
+        System.out.println("Virtual threads time: " + 
+            (System.currentTimeMillis() - start) + " ms");
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Benefits & Use Cases -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>6.2 Benefits & Use Cases</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="info-box tip">
+                                <div class="info-box-title">✨ Virtual Thread Benefits</div>
+                                <ul>
+                                    <li><strong>Lightweight:</strong> Very low memory footprint (~1KB vs ~1MB for platform threads)</li>
+                                    <li><strong>Scalable:</strong> Support millions of threads (vs thousands for platform threads)</li>
+                                    <li><strong>Simple:</strong> Same Thread API, no callback hell</li>
+                                    <li><strong>Efficient:</strong> Automatic thread parking on blocking operations</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Virtual Thread Use Cases</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+
+public class VirtualThreadUseCases {
+    public static void main(String[] args) {
+        // Use Case 1: High-concurrency web server
+        webServerExample();
+        
+        // Use Case 2: Parallel data processing
+        dataProcessingExample();
+        
+        // Use Case 3: Multiple API calls
+        apiCallsExample();
+    }
+    
+    static void webServerExample() {
+        // Simulating handling thousands of concurrent requests
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < 10_000; i++) {
+                final int requestId = i;
+                executor.submit(() -> handleRequest(requestId));
+            }
+        }
+    }
+    
+    static void handleRequest(int requestId) {
+        // Each request gets its own virtual thread
+        // Blocking operations automatically park the virtual thread
+        try {
+            Thread.sleep(100); // Simulate I/O
+            System.out.println("Handled request " + requestId);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+    
+    static void dataProcessingExample() {
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < 1_000; i++) {
+                final int batchId = i;
+                executor.submit(() -> processBatch(batchId));
+            }
+        }
+    }
+    
+    static void processBatch(int batchId) {
+        // Process data batch
+        System.out.println("Processing batch " + batchId);
+    }
+    
+    static void apiCallsExample() {
+        HttpClient client = HttpClient.newBuilder()
+            .executor(Executors.newVirtualThreadPerTaskExecutor())
+            .build();
+        
+        // Make multiple concurrent API calls
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < 100; i++) {
+                executor.submit(() -> {
+                    try {
+                        HttpRequest request = HttpRequest.newBuilder()
+                            .uri(URI.create("https://api.example.com/data"))
+                            .build();
+                        
+                        HttpResponse&lt;String&gt; response = client.send(
+                            request, 
+                            HttpResponse.BodyHandlers.ofString()
+                        );
+                        
+                        System.out.println("Response: " + response.statusCode());
+                    } catch (Exception e) {
+                        System.err.println("Request failed: " + e.getMessage());
+                    }
+                });
+            }
+        }
+    }
+}
+
+// When NOT to use virtual threads
+class VirtualThreadPitfalls {
+    // DON'T use for CPU-bound tasks
+    static void cpuBoundBad() {
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            executor.submit(() -> {
+                // CPU-intensive work - use ForkJoinPool instead
+                long sum = 0;
+                for (long i = 0; i < 1_000_000_000; i++) {
+                    sum += i;
+                }
+            });
+        }
+    }
+    
+    // DON'T use synchronized blocks (use ReentrantLock instead)
+    static void synchronizedBad() {
+        Object lock = new Object();
+        Thread.startVirtualThread(() -> {
+            synchronized (lock) { // Can pin virtual thread to platform thread
+                // Do work
+            }
+        });
+    }
+}</code></pre>
+                            </div>
+                            
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>Aspect</th>
+                                        <th>Platform Threads</th>
+                                        <th>Virtual Threads</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Memory</td>
+                                        <td>~1MB per thread</td>
+                                        <td>~1KB per thread</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Scalability</td>
+                                        <td>Thousands</td>
+                                        <td>Millions</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Creation Cost</td>
+                                        <td>High (OS thread)</td>
+                                        <td>Very low (JVM managed)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Context Switch</td>
+                                        <td>Expensive</td>
+                                        <td>Cheap</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Best For</td>
+                                        <td>CPU-bound tasks</td>
+                                        <td>I/O-bound tasks</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section 7: Best Practices -->
+            <section class="section" id="best-practices">
+                <h2 class="section-title">7. Best Practices & Interview Tips</h2>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>7.1 Concurrency Best Practices</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="info-box tip">
+                                <div class="info-box-title">💡 Design Principles</div>
+                                <ul>
+                                    <li><strong>Immutability First:</strong> Prefer immutable objects to avoid synchronization</li>
+                                    <li><strong>Thread Confinement:</strong> Keep data confined to single threads when possible</li>
+                                    <li><strong>Minimize Shared State:</strong> Reduce shared mutable state</li>
+                                    <li><strong>Use Higher-Level Abstractions:</strong> ExecutorService > raw Threads</li>
+                                    <li><strong>Fail Fast:</strong> Detect and report errors early</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="info-box warning">
+                                <div class="info-box-title">⚠️ Common Pitfalls</div>
+                                <ul>
+                                    <li><strong>Deadlocks:</strong> Always acquire locks in same order</li>
+                                    <li><strong>Race Conditions:</strong> Properly synchronize shared data</li>
+                                    <li><strong>Thread Leaks:</strong> Always shutdown ExecutorService</li>
+                                    <li><strong>Excessive Locking:</strong> Lock only critical sections</li>
+                                    <li><strong>Blocking in CompletableFuture:</strong> Avoid get() when possible</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-label">Best Practice Examples</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code class="language-java">import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
+
+public class BestPractices {
+    // ✅ Good: Immutable class (thread-safe by default)
+    static final class ImmutablePoint {
+        private final int x;
+        private final int y;
+        
+        public ImmutablePoint(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+        
+        public int getX() { return x; }
+        public int getY() { return y; }
+    }
+    
+    // ✅ Good: Thread-local storage
+    private static final ThreadLocal&lt;SimpleDateFormat&gt; dateFormat = 
+        ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd"));
+    
+    // ✅ Good: Proper executor shutdown
+    static void properShutdown() {
+        ExecutorService executor = Executors.newFixedThreadPool(10);
+        try {
+            // Submit tasks
+            executor.submit(() -> System.out.println("Task"));
+        } finally {
+            executor.shutdown();
+            try {
+                if (!executor.awaitTermination(60, TimeUnit.SECONDS)) {
+                    executor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                executor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+    
+    // ✅ Good: Lock ordering to prevent deadlock
+    static class Account {
+        private final int id;
+        private double balance;
+        
+        public Account(int id, double balance) {
+            this.id = id;
+            this.balance = balance;
+        }
+        
+        public void transfer(Account to, double amount) {
+            Account first = this.id < to.id ? this : to;
+            Account second = this.id < to.id ? to : this;
+            
+            synchronized (first) {
+                synchronized (second) {
+                    if (this.balance >= amount) {
+                        this.balance -= amount;
+                        to.balance += amount;
+                    }
+                }
+            }
+        }
+    }
+    
+    // ✅ Good: Non-blocking with CompletableFuture
+    static CompletableFuture&lt;String&gt; nonBlockingOperation() {
+        return CompletableFuture.supplyAsync(() -> {
+            // Long-running operation
+            return "Result";
+        }).thenApply(result -> {
+            // Process result asynchronously
+            return result.toUpperCase();
+        });
+    }
+    
+    // ❌ Bad: Blocking in async chain
+    static void blockingBad() {
+        CompletableFuture&lt;String&gt; future = CompletableFuture.supplyAsync(() -> "data");
+        String result = future.get(); // Blocks! Use thenApply/thenAccept instead
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>7.2 Common Interview Questions</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="info-box note">
+                                <div class="info-box-title">🎯 Top Interview Questions</div>
+                            </div>
+                            
+                            <table class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>Question</th>
+                                        <th>Key Points</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Difference between Thread and Runnable?</td>
+                                        <td>Runnable is better: separation of concerns, composition over inheritance, reusable</td>
+                                    </tr>
+                                    <tr>
+                                        <td>What is volatile keyword?</td>
+                                        <td>Ensures visibility across threads, prevents reordering, but NOT atomic</td>
+                                    </tr>
+                                    <tr>
+                                        <td>synchronized vs ReentrantLock?</td>
+                                        <td>ReentrantLock: tryLock(), fairness, multiple conditions; synchronized: simpler, automatic</td>
+                                    </tr>
+                                    <tr>
+                                        <td>What is thread-safe?</td>
+                                        <td>Behaves correctly when accessed by multiple threads, regardless of scheduling</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Executor vs ExecutorService?</td>
+                                        <td>ExecutorService extends Executor, adds lifecycle methods and Future support</td>
+                                    </tr>
+                                    <tr>
+                                        <td>CompletableFuture vs Future?</td>
+                                        <td>CompletableFuture: composable, non-blocking, exception handling, combinators</td>
+                                    </tr>
+                                    <tr>
+                                        <td>When to use ForkJoinPool?</td>
+                                        <td>Divide-and-conquer algorithms, recursive tasks, parallel processing</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Deadlock conditions?</td>
+                                        <td>Mutual exclusion, hold and wait, no preemption, circular wait</td>
+                                    </tr>
+                                    <tr>
+                                        <td>CountDownLatch vs CyclicBarrier?</td>
+                                        <td>Latch: one-time, threads don't wait on countdown; Barrier: reusable, all wait</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Virtual threads benefits?</td>
+                                        <td>Lightweight, millions of threads, simplified async code for I/O operations</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            
+                            <div class="info-box danger">
+                                <div class="info-box-title">🔥 Must-Know Patterns</div>
+                                <ul>
+                                    <li><strong>Producer-Consumer:</strong> BlockingQueue</li>
+                                    <li><strong>Thread Pool:</strong> ExecutorService</li>
+                                    <li><strong>Async Pipeline:</strong> CompletableFuture chains</li>
+                                    <li><strong>Parallel Divide-Conquer:</strong> ForkJoinPool</li>
+                                    <li><strong>Rate Limiting:</strong> Semaphore</li>
+                                    <li><strong>Barrier Synchronization:</strong> CyclicBarrier/Phaser</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>7.3 Performance Tips</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <div class="info-box tip">
+                                <div class="info-box-title">⚡ Performance Optimization</div>
+                                <ul>
+                                    <li><strong>Right Tool:</strong> CPU-bound → ForkJoinPool, I/O-bound → Virtual Threads</li>
+                                    <li><strong>Pool Size:</strong> CPU-bound: CPU cores + 1, I/O-bound: larger pool</li>
+                                    <li><strong>Lock Granularity:</strong> Lock smallest critical section possible</li>
+                                    <li><strong>Lock-Free:</strong> Prefer AtomicXxx over synchronized for counters</li>
+                                    <li><strong>Batch Operations:</strong> Group small tasks to reduce overhead</li>
+                                    <li><strong>Avoid Context Switches:</strong> Don't create too many threads</li>
+                                    <li><strong>Monitor:</strong> Use JMX, VisualVM to monitor thread pools</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+    
+    <!-- Prism.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+    
+    <script>
+        // Toggle accordion
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const isActive = header.classList.contains('active');
+            
+            // Close all other accordions
+            document.querySelectorAll('.accordion-header').forEach(h => {
+                h.classList.remove('active');
+                h.nextElementSibling.classList.remove('active');
+            });
+            
+            // Toggle current accordion
+            if (!isActive) {
+                header.classList.add('active');
+                content.classList.add('active');
+            }
+        }
+        
+        // Copy code to clipboard
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-container').querySelector('code');
+            const text = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+        
+        // Smooth scroll to section
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            section.scrollIntoView({ behavior: 'smooth' });
+            
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Close mobile menu
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('mobile-open');
+            }
+        }
+        
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            document.getElementById('sidebar').classList.toggle('mobile-open');
+        }
+        
+        // Highlight active section on scroll
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.section');
+            const navItems = document.querySelectorAll('.nav-item');
+            
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('onclick').includes(current)) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

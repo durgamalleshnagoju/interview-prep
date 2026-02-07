@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Streams Interview Guide - Complete Reference</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #7c3aed;
+            --secondary-color: #5b21b6;
+            --accent-color: #8b5cf6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-color: #f5f3ff;
+            --sidebar-bg: #1e1b4b;
+            --content-bg: #ffffff;
+            --text-primary: #1e1b4b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --code-bg: #f1f5f9;
+            --sidebar-width: 280px;
+            --header-height: 60px;
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px;
+            margin-right: 1rem;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            border-radius: 2px;
+            transition: var(--transition-speed);
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--header-height));
+            background: var(--sidebar-bg);
+            padding: 1.5rem 0;
+            overflow-y: auto;
+            transition: transform var(--transition-speed);
+            z-index: 999;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+        }
+
+        .sidebar nav ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar nav ul li a {
+            display: block;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            transition: var(--transition-speed);
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar nav ul li a:hover,
+        .sidebar nav ul li a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: #a78bfa;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--header-height);
+            padding: 2rem;
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Section */
+        .section {
+            background: var(--content-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #5b21b6;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        /* Accordion */
+        .accordion {
+            margin: 1rem 0;
+        }
+
+        .accordion-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+            transition: var(--transition-speed);
+        }
+
+        .accordion-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .accordion-header {
+            background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: var(--transition-speed);
+        }
+
+        .accordion-header:hover {
+            background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+        }
+
+        .accordion-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .accordion-icon {
+            width: 24px;
+            height: 24px;
+            background: #7c3aed;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: transform var(--transition-speed);
+        }
+
+        .accordion-item.active .accordion-icon {
+            transform: rotate(45deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height var(--transition-speed) ease-out;
+        }
+
+        .accordion-item.active .accordion-content {
+            max-height: 8000px;
+            transition: max-height var(--transition-speed) ease-in;
+        }
+
+        .accordion-body {
+            padding: 1.5rem 1.25rem;
+            background: white;
+        }
+
+        /* Code Blocks */
+        pre {
+            background: #1e1b4b;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+            position: relative;
+        }
+
+        code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f0d24;
+            padding: 0.5rem 1rem;
+            margin: -1rem -1rem 0.5rem -1rem;
+            border-radius: 6px 6px 0 0;
+        }
+
+        .code-language {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #a78bfa;
+        }
+
+        .copy-btn {
+            background: #7c3aed;
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition-speed);
+        }
+
+        .copy-btn:hover {
+            background: #5b21b6;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Java Syntax Highlighting */
+        .java-keyword {
+            color: #c084fc;
+            font-weight: bold;
+        }
+
+        .java-method {
+            color: #60a5fa;
+        }
+
+        .java-string {
+            color: #34d399;
+        }
+
+        .java-number {
+            color: #fbbf24;
+        }
+
+        .java-comment {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .java-class {
+            color: #f472b6;
+        }
+
+        .java-annotation {
+            color: #fb923c;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        th {
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: var(--bg-color);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0.25rem;
+        }
+
+        .badge-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .badge-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .badge-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .badge-info {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .badge-intermediate {
+            background: #06b6d4;
+            color: white;
+        }
+
+        .badge-terminal {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+        }
+
+        li {
+            margin: 0.5rem 0;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #ede9fe;
+            border-left: 4px solid var(--accent-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background: #f0fdf4;
+            border-left: 4px solid var(--success-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background: #fffbeb;
+            border-left: 4px solid var(--warning-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .section {
+                padding: 1rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 0.5rem;
+            }
+        }
+
+        /* Scroll to Top Button */
+        .scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            background: #7c3aed;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: var(--transition-speed);
+            z-index: 998;
+        }
+
+        .scroll-top:hover {
+            background: #5b21b6;
+            transform: translateY(-3px);
+        }
+
+        .scroll-top.visible {
+            display: flex;
+        }
+
+        h4 {
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            color: #5b21b6;
+        }
+
+        .method-signature {
+            background: #f5f3ff;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-family: monospace;
+            margin: 0.5rem 0;
+            border-left: 3px solid #7c3aed;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="hamburger" onclick="toggleSidebar()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <h1>☕ Java Streams Interview Guide - Complete Reference</h1>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <nav>
+            <ul>
+                <li><a href="#intro">Introduction</a></li>
+                <li><a href="#stream-creation">Stream Creation</a></li>
+                <li><a href="#intermediate-ops">Intermediate Operations</a></li>
+                <li><a href="#terminal-ops">Terminal Operations</a></li>
+                <li><a href="#collectors">Collectors</a></li>
+                <li><a href="#optional">Optional Class</a></li>
+                <li><a href="#parallel-streams">Parallel Streams</a></li>
+                <li><a href="#primitive-streams">Primitive Streams</a></li>
+                <li><a href="#best-practices">Best Practices</a></li>
+                <li><a href="#interview-questions">Interview Questions</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Introduction Section -->
+            <section id="intro" class="section">
+                <h2 class="section-title">Introduction to Java Streams</h2>
+                <div class="success-box">
+                    <h3>📚 What is a Stream?</h3>
+                    <p>A Stream is a sequence of elements supporting sequential and parallel aggregate operations. Introduced in Java 8, streams provide a declarative way to process collections.</p>
+                    <ul>
+                        <li><strong>Not a data structure</strong> - doesn't store elements</li>
+                        <li><strong>Functional</strong> - operations produce results without modifying source</li>
+                        <li><strong>Lazy</strong> - intermediate operations are not executed until terminal operation</li>
+                        <li><strong>Consumable</strong> - elements are visited only once</li>
+                    </ul>
+                </div>
+
+                <h4>Stream Pipeline Structure:</h4>
+                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// Source -> Intermediate Operations -> Terminal Operation</span>
+List&lt;String&gt; result = list.<span class="java-method">stream</span>()           <span class="java-comment">// Source</span>
+    .<span class="java-method">filter</span>(s -> s.length() > 3)   <span class="java-comment">// Intermediate</span>
+    .<span class="java-method">map</span>(String::toUpperCase)      <span class="java-comment">// Intermediate</span>
+    .<span class="java-method">sorted</span>()                      <span class="java-comment">// Intermediate</span>
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// Terminal</span></code></pre>
+
+                <table>
+                    <tr>
+                        <th>Operation Type</th>
+                        <th>Description</th>
+                        <th>Returns</th>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-info">Intermediate</span></td>
+                        <td>Transform stream into another stream</td>
+                        <td>Stream&lt;T&gt;</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-terminal">Terminal</span></td>
+                        <td>Produce result or side-effect</td>
+                        <td>Result (void, Collection, Optional, etc.)</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- Stream Creation Section -->
+            <section id="stream-creation" class="section">
+                <h2 class="section-title">Stream Creation Methods</h2>
+                
+                <div class="accordion">
+                    <!-- Stream.of() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Stream.of() - Create from Values</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Creates a stream from specified values.</p>
+                                <div class="method-signature">static &lt;T&gt; Stream&lt;T&gt; of(T... values)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// Create stream from values</span>
+Stream&lt;String&gt; stream = Stream.<span class="java-method">of</span>(<span class="java-string">"apple"</span>, <span class="java-string">"banana"</span>, <span class="java-string">"cherry"</span>);
+stream.<span class="java-method">forEach</span>(System.out::println);
+
+<span class="java-comment">// Single element stream</span>
+Stream&lt;Integer&gt; single = Stream.<span class="java-method">of</span>(<span class="java-number">42</span>);
+
+<span class="java-comment">// Stream from array</span>
+String[] arr = {<span class="java-string">"a"</span>, <span class="java-string">"b"</span>, <span class="java-string">"c"</span>};
+Stream&lt;String&gt; fromArray = Stream.<span class="java-method">of</span>(arr);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collection.stream() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Collection.stream() - From Collections</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Creates a sequential stream from a Collection.</p>
+                                <div class="method-signature">default Stream&lt;E&gt; stream()</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;String&gt; list = Arrays.<span class="java-method">asList</span>(<span class="java-string">"Java"</span>, <span class="java-string">"Python"</span>, <span class="java-string">"JavaScript"</span>);
+
+<span class="java-comment">// Sequential stream</span>
+Stream&lt;String&gt; stream = list.<span class="java-method">stream</span>();
+
+<span class="java-comment">// Parallel stream</span>
+Stream&lt;String&gt; parallelStream = list.<span class="java-method">parallelStream</span>();
+
+<span class="java-comment">// From Set</span>
+Set&lt;Integer&gt; set = <span class="java-keyword">new</span> HashSet&lt;&gt;(Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>));
+Stream&lt;Integer&gt; setStream = set.<span class="java-method">stream</span>();</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Arrays.stream() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Arrays.stream() - From Arrays</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Creates a stream from an array or a range of array elements.</p>
+                                <div class="method-signature">static &lt;T&gt; Stream&lt;T&gt; stream(T[] array)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+String[] names = {<span class="java-string">"Alice"</span>, <span class="java-string">"Bob"</span>, <span class="java-string">"Charlie"</span>, <span class="java-string">"David"</span>};
+
+<span class="java-comment">// Full array stream</span>
+Stream&lt;String&gt; stream = Arrays.<span class="java-method">stream</span>(names);
+
+<span class="java-comment">// Partial array stream (startInclusive, endExclusive)</span>
+Stream&lt;String&gt; partial = Arrays.<span class="java-method">stream</span>(names, <span class="java-number">1</span>, <span class="java-number">3</span>); <span class="java-comment">// Bob, Charlie</span>
+
+<span class="java-comment">// Primitive array streams</span>
+<span class="java-keyword">int</span>[] numbers = {<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">4</span>, <span class="java-number">5</span>};
+IntStream intStream = Arrays.<span class="java-method">stream</span>(numbers);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stream.generate() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Stream.generate() - Infinite Stream</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Creates an infinite stream using a Supplier.</p>
+                                <div class="method-signature">static &lt;T&gt; Stream&lt;T&gt; generate(Supplier&lt;T&gt; s)</div>
+                                <div class="warning-box">⚠️ Always use <code>limit()</code> with infinite streams!</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// Generate random numbers</span>
+Stream&lt;Double&gt; randoms = Stream.<span class="java-method">generate</span>(Math::random).<span class="java-method">limit</span>(<span class="java-number">5</span>);
+
+<span class="java-comment">// Generate constant value</span>
+Stream&lt;String&gt; hellos = Stream.<span class="java-method">generate</span>(() -> <span class="java-string">"Hello"</span>).<span class="java-method">limit</span>(<span class="java-number">3</span>);
+
+<span class="java-comment">// Generate UUIDs</span>
+Stream&lt;String&gt; uuids = Stream.<span class="java-method">generate</span>(() -> UUID.randomUUID().toString())
+    .<span class="java-method">limit</span>(<span class="java-number">5</span>);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stream.iterate() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Stream.iterate() - Sequential Generation</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Creates an infinite sequential stream by iterating.</p>
+                                <div class="method-signature">static &lt;T&gt; Stream&lt;T&gt; iterate(T seed, UnaryOperator&lt;T&gt; f)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// Count: 0, 1, 2, 3, 4...</span>
+Stream.<span class="java-method">iterate</span>(<span class="java-number">0</span>, n -> n + <span class="java-number">1</span>).<span class="java-method">limit</span>(<span class="java-number">5</span>).<span class="java-method">forEach</span>(System.out::println);
+
+<span class="java-comment">// Powers of 2: 1, 2, 4, 8, 16...</span>
+Stream.<span class="java-method">iterate</span>(<span class="java-number">1</span>, n -> n * <span class="java-number">2</span>).<span class="java-method">limit</span>(<span class="java-number">5</span>).<span class="java-method">forEach</span>(System.out::println);
+
+<span class="java-comment">// Java 9+: iterate with predicate (finite)</span>
+Stream.<span class="java-method">iterate</span>(<span class="java-number">0</span>, n -> n < <span class="java-number">10</span>, n -> n + <span class="java-number">1</span>)
+    .<span class="java-method">forEach</span>(System.out::println); <span class="java-comment">// 0 to 9</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stream.empty() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Stream.empty() - Empty Stream</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Creates an empty stream with no elements.</p>
+                                <div class="method-signature">static &lt;T&gt; Stream&lt;T&gt; empty()</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// Empty stream</span>
+Stream&lt;String&gt; empty = Stream.<span class="java-method">empty</span>();
+System.out.println(empty.<span class="java-method">count</span>()); <span class="java-comment">// 0</span>
+
+<span class="java-comment">// Useful in conditional returns</span>
+<span class="java-keyword">public</span> Stream&lt;User&gt; <span class="java-method">getUsers</span>(List&lt;User&gt; users) {
+    <span class="java-keyword">return</span> users == <span class="java-keyword">null</span> ? Stream.<span class="java-method">empty</span>() : users.<span class="java-method">stream</span>();
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stream.concat() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Stream.concat() - Merge Streams</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Concatenates two streams into one.</p>
+                                <div class="method-signature">static &lt;T&gt; Stream&lt;T&gt; concat(Stream&lt;T&gt; a, Stream&lt;T&gt; b)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+Stream&lt;String&gt; first = Stream.<span class="java-method">of</span>(<span class="java-string">"a"</span>, <span class="java-string">"b"</span>);
+Stream&lt;String&gt; second = Stream.<span class="java-method">of</span>(<span class="java-string">"c"</span>, <span class="java-string">"d"</span>);
+
+Stream&lt;String&gt; combined = Stream.<span class="java-method">concat</span>(first, second);
+combined.<span class="java-method">forEach</span>(System.out::println); <span class="java-comment">// a, b, c, d</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stream.builder() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Stream.builder() - Build Programmatically</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Creates a builder for a Stream.</p>
+                                <div class="method-signature">static &lt;T&gt; Stream.Builder&lt;T&gt; builder()</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+Stream&lt;String&gt; stream = Stream.&lt;String&gt;<span class="java-method">builder</span>()
+    .<span class="java-method">add</span>(<span class="java-string">"one"</span>)
+    .<span class="java-method">add</span>(<span class="java-string">"two"</span>)
+    .<span class="java-method">add</span>(<span class="java-string">"three"</span>)
+    .<span class="java-method">build</span>();
+
+stream.<span class="java-method">forEach</span>(System.out::println);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Intermediate Operations Section -->
+            <section id="intermediate-ops" class="section">
+                <h2 class="section-title">Intermediate Operations</h2>
+                <p class="info-box"><span class="badge badge-info">Intermediate</span> These operations return a new Stream and are <strong>lazy</strong> - they don't execute until a terminal operation is called.</p>
+
+                <div class="accordion">
+                    <!-- filter() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>filter() - Select Elements</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Returns elements matching a predicate.</p>
+                                <div class="method-signature">Stream&lt;T&gt; filter(Predicate&lt;? super T&gt; predicate)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">4</span>, <span class="java-number">5</span>, <span class="java-number">6</span>);
+
+<span class="java-comment">// Filter even numbers</span>
+List&lt;Integer&gt; evens = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">filter</span>(n -> n % <span class="java-number">2</span> == <span class="java-number">0</span>)
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// [2, 4, 6]</span>
+
+<span class="java-comment">// Filter with method reference</span>
+List&lt;String&gt; names = Arrays.<span class="java-method">asList</span>(<span class="java-string">"Alice"</span>, <span class="java-string">""</span>, <span class="java-string">"Bob"</span>, <span class="java-keyword">null</span>, <span class="java-string">"Charlie"</span>);
+List&lt;String&gt; valid = names.<span class="java-method">stream</span>()
+    .<span class="java-method">filter</span>(Objects::nonNull)
+    .<span class="java-method">filter</span>(s -> !s.isEmpty())
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// [Alice, Bob, Charlie]</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- map() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>map() - Transform Elements</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Transforms each element using a function.</p>
+                                <div class="method-signature">&lt;R&gt; Stream&lt;R&gt; map(Function&lt;? super T, ? extends R&gt; mapper)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;String&gt; names = Arrays.<span class="java-method">asList</span>(<span class="java-string">"alice"</span>, <span class="java-string">"bob"</span>, <span class="java-string">"charlie"</span>);
+
+<span class="java-comment">// Convert to uppercase</span>
+List&lt;String&gt; upper = names.<span class="java-method">stream</span>()
+    .<span class="java-method">map</span>(String::toUpperCase)
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// [ALICE, BOB, CHARLIE]</span>
+
+<span class="java-comment">// Get lengths</span>
+List&lt;Integer&gt; lengths = names.<span class="java-method">stream</span>()
+    .<span class="java-method">map</span>(String::length)
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// [5, 3, 7]</span>
+
+<span class="java-comment">// Transform objects</span>
+List&lt;User&gt; users = getUsers();
+List&lt;String&gt; emails = users.<span class="java-method">stream</span>()
+    .<span class="java-method">map</span>(User::getEmail)
+    .<span class="java-method">collect</span>(Collectors.toList());</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- flatMap() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>flatMap() - Flatten Nested Streams</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Flattens nested structures into a single stream.</p>
+                                <div class="method-signature">&lt;R&gt; Stream&lt;R&gt; flatMap(Function&lt;? super T, ? extends Stream&lt;? extends R&gt;&gt; mapper)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// Flatten list of lists</span>
+List&lt;List&lt;Integer&gt;&gt; nested = Arrays.<span class="java-method">asList</span>(
+    Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>),
+    Arrays.<span class="java-method">asList</span>(<span class="java-number">3</span>, <span class="java-number">4</span>),
+    Arrays.<span class="java-method">asList</span>(<span class="java-number">5</span>, <span class="java-number">6</span>)
+);
+
+List&lt;Integer&gt; flat = nested.<span class="java-method">stream</span>()
+    .<span class="java-method">flatMap</span>(List::stream)
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// [1, 2, 3, 4, 5, 6]</span>
+
+<span class="java-comment">// Split words from sentences</span>
+List&lt;String&gt; sentences = Arrays.<span class="java-method">asList</span>(<span class="java-string">"Hello World"</span>, <span class="java-string">"Java Streams"</span>);
+List&lt;String&gt; words = sentences.<span class="java-method">stream</span>()
+    .<span class="java-method">flatMap</span>(s -> Arrays.<span class="java-method">stream</span>(s.split(<span class="java-string">" "</span>)))
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// [Hello, World, Java, Streams]</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- distinct() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>distinct() - Remove Duplicates</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Returns stream with unique elements (uses equals()).</p>
+                                <div class="method-signature">Stream&lt;T&gt; distinct()</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">3</span>, <span class="java-number">3</span>, <span class="java-number">4</span>);
+
+List&lt;Integer&gt; unique = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">distinct</span>()
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// [1, 2, 3, 4]</span>
+
+<span class="java-comment">// For custom objects, override equals() and hashCode()</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- sorted() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>sorted() - Sort Elements</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Returns a sorted stream.</p>
+                                <div class="method-signature">Stream&lt;T&gt; sorted()<br>Stream&lt;T&gt; sorted(Comparator&lt;? super T&gt; comparator)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">5</span>, <span class="java-number">2</span>, <span class="java-number">8</span>, <span class="java-number">1</span>, <span class="java-number">9</span>);
+
+<span class="java-comment">// Natural order</span>
+List&lt;Integer&gt; sorted = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">sorted</span>()
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// [1, 2, 5, 8, 9]</span>
+
+<span class="java-comment">// Reverse order</span>
+List&lt;Integer&gt; reversed = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">sorted</span>(Comparator.reverseOrder())
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// [9, 8, 5, 2, 1]</span>
+
+<span class="java-comment">// Sort by property</span>
+List&lt;User&gt; byName = users.<span class="java-method">stream</span>()
+    .<span class="java-method">sorted</span>(Comparator.comparing(User::getName))
+    .<span class="java-method">collect</span>(Collectors.toList());
+
+<span class="java-comment">// Multiple criteria</span>
+List&lt;User&gt; sorted = users.<span class="java-method">stream</span>()
+    .<span class="java-method">sorted</span>(Comparator.comparing(User::getAge)
+        .<span class="java-method">thenComparing</span>(User::getName))
+    .<span class="java-method">collect</span>(Collectors.toList());</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- limit() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>limit() - Truncate Stream</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Returns first n elements of the stream.</p>
+                                <div class="method-signature">Stream&lt;T&gt; limit(long maxSize)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">4</span>, <span class="java-number">5</span>);
+
+List&lt;Integer&gt; first3 = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">limit</span>(<span class="java-number">3</span>)
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// [1, 2, 3]</span>
+
+<span class="java-comment">// Top 5 highest scores</span>
+List&lt;Integer&gt; top5 = scores.<span class="java-method">stream</span>()
+    .<span class="java-method">sorted</span>(Comparator.reverseOrder())
+    .<span class="java-method">limit</span>(<span class="java-number">5</span>)
+    .<span class="java-method">collect</span>(Collectors.toList());</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- skip() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>skip() - Skip Elements</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Discards first n elements of the stream.</p>
+                                <div class="method-signature">Stream&lt;T&gt; skip(long n)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">4</span>, <span class="java-number">5</span>);
+
+List&lt;Integer&gt; afterSkip = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">skip</span>(<span class="java-number">2</span>)
+    .<span class="java-method">collect</span>(Collectors.toList()); <span class="java-comment">// [3, 4, 5]</span>
+
+<span class="java-comment">// Pagination: get page 2 (items 11-20)</span>
+<span class="java-keyword">int</span> pageSize = <span class="java-number">10</span>;
+<span class="java-keyword">int</span> page = <span class="java-number">2</span>;
+List&lt;Item&gt; pageData = items.<span class="java-method">stream</span>()
+    .<span class="java-method">skip</span>((page - <span class="java-number">1</span>) * pageSize)
+    .<span class="java-method">limit</span>(pageSize)
+    .<span class="java-method">collect</span>(Collectors.toList());</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- peek() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>peek() - Debug/Inspect</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Performs action on each element without consuming stream. Used mainly for debugging.</p>
+                                <div class="method-signature">Stream&lt;T&gt; peek(Consumer&lt;? super T&gt; action)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;String&gt; result = Stream.<span class="java-method">of</span>(<span class="java-string">"one"</span>, <span class="java-string">"two"</span>, <span class="java-string">"three"</span>)
+    .<span class="java-method">filter</span>(s -> s.length() > <span class="java-number">2</span>)
+    .<span class="java-method">peek</span>(s -> System.out.println(<span class="java-string">"After filter: "</span> + s))
+    .<span class="java-method">map</span>(String::toUpperCase)
+    .<span class="java-method">peek</span>(s -> System.out.println(<span class="java-string">"After map: "</span> + s))
+    .<span class="java-method">collect</span>(Collectors.toList());
+<span class="java-comment">// Output:
+// After filter: one
+// After map: ONE
+// After filter: two
+// After map: TWO
+// After filter: three
+// After map: THREE</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- takeWhile() / dropWhile() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>takeWhile() / dropWhile() - Java 9+</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Take or drop elements while condition is true.</p>
+                                <div class="method-signature">Stream&lt;T&gt; takeWhile(Predicate&lt;? super T&gt; predicate)<br>Stream&lt;T&gt; dropWhile(Predicate&lt;? super T&gt; predicate)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">6</span>, <span class="java-number">7</span>, <span class="java-number">8</span>, <span class="java-number">2</span>, <span class="java-number">1</span>);
+
+<span class="java-comment">// Take while < 5: [1, 2, 3]</span>
+List&lt;Integer&gt; taken = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">takeWhile</span>(n -> n < <span class="java-number">5</span>)
+    .<span class="java-method">collect</span>(Collectors.toList());
+
+<span class="java-comment">// Drop while < 5: [6, 7, 8, 2, 1]</span>
+List&lt;Integer&gt; dropped = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">dropWhile</span>(n -> n < <span class="java-number">5</span>)
+    .<span class="java-method">collect</span>(Collectors.toList());</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- mapToInt/mapToLong/mapToDouble -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>mapToInt() / mapToLong() / mapToDouble()</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Maps to primitive streams for better performance.</p>
+                                <div class="method-signature">IntStream mapToInt(ToIntFunction&lt;? super T&gt; mapper)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;String&gt; words = Arrays.<span class="java-method">asList</span>(<span class="java-string">"apple"</span>, <span class="java-string">"banana"</span>, <span class="java-string">"cherry"</span>);
+
+<span class="java-comment">// Sum of string lengths</span>
+<span class="java-keyword">int</span> totalLength = words.<span class="java-method">stream</span>()
+    .<span class="java-method">mapToInt</span>(String::length)
+    .<span class="java-method">sum</span>(); <span class="java-comment">// 17</span>
+
+<span class="java-comment">// Average age</span>
+<span class="java-keyword">double</span> avgAge = users.<span class="java-method">stream</span>()
+    .<span class="java-method">mapToDouble</span>(User::getAge)
+    .<span class="java-method">average</span>()
+    .<span class="java-method">orElse</span>(<span class="java-number">0.0</span>);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Terminal Operations Section -->
+            <section id="terminal-ops" class="section">
+                <h2 class="section-title">Terminal Operations</h2>
+                <p class="info-box"><span class="badge badge-terminal">Terminal</span> These operations consume the stream and produce a result. After a terminal operation, the stream cannot be reused.</p>
+
+                <div class="accordion">
+                    <!-- forEach() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>forEach() - Iterate Elements</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Performs action on each element.</p>
+                                <div class="method-signature">void forEach(Consumer&lt;? super T&gt; action)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;String&gt; names = Arrays.<span class="java-method">asList</span>(<span class="java-string">"Alice"</span>, <span class="java-string">"Bob"</span>, <span class="java-string">"Charlie"</span>);
+
+<span class="java-comment">// Print each name</span>
+names.<span class="java-method">stream</span>().<span class="java-method">forEach</span>(System.out::println);
+
+<span class="java-comment">// With lambda</span>
+names.<span class="java-method">stream</span>().<span class="java-method">forEach</span>(name -> {
+    System.out.println(<span class="java-string">"Hello, "</span> + name);
+});
+
+<span class="java-comment">// forEachOrdered for parallel streams (maintains order)</span>
+names.<span class="java-method">parallelStream</span>().<span class="java-method">forEachOrdered</span>(System.out::println);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- collect() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>collect() - Gather Results</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Collects elements into a collection or other container.</p>
+                                <div class="method-signature">&lt;R, A&gt; R collect(Collector&lt;? super T, A, R&gt; collector)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;String&gt; names = Arrays.<span class="java-method">asList</span>(<span class="java-string">"Alice"</span>, <span class="java-string">"Bob"</span>, <span class="java-string">"Charlie"</span>);
+
+<span class="java-comment">// To List</span>
+List&lt;String&gt; list = names.<span class="java-method">stream</span>().<span class="java-method">collect</span>(Collectors.toList());
+
+<span class="java-comment">// To Set</span>
+Set&lt;String&gt; set = names.<span class="java-method">stream</span>().<span class="java-method">collect</span>(Collectors.toSet());
+
+<span class="java-comment">// To Map</span>
+Map&lt;String, Integer&gt; map = names.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.toMap(
+        name -> name,          <span class="java-comment">// key</span>
+        String::length         <span class="java-comment">// value</span>
+    ));
+
+<span class="java-comment">// Java 16+: toList() shorthand</span>
+List&lt;String&gt; list = names.<span class="java-method">stream</span>().<span class="java-method">toList</span>();</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- reduce() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>reduce() - Combine Elements</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Reduces stream to a single value using an accumulator.</p>
+                                <div class="method-signature">Optional&lt;T&gt; reduce(BinaryOperator&lt;T&gt; accumulator)<br>T reduce(T identity, BinaryOperator&lt;T&gt; accumulator)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">4</span>, <span class="java-number">5</span>);
+
+<span class="java-comment">// Sum with identity</span>
+<span class="java-keyword">int</span> sum = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">reduce</span>(<span class="java-number">0</span>, (a, b) -> a + b); <span class="java-comment">// 15</span>
+
+<span class="java-comment">// Sum without identity (returns Optional)</span>
+Optional&lt;Integer&gt; sum2 = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">reduce</span>(Integer::sum);
+
+<span class="java-comment">// Find maximum</span>
+Optional&lt;Integer&gt; max = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">reduce</span>(Integer::max); <span class="java-comment">// 5</span>
+
+<span class="java-comment">// Concatenate strings</span>
+String concat = Stream.<span class="java-method">of</span>(<span class="java-string">"a"</span>, <span class="java-string">"b"</span>, <span class="java-string">"c"</span>)
+    .<span class="java-method">reduce</span>(<span class="java-string">""</span>, (a, b) -> a + b); <span class="java-comment">// "abc"</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- count() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>count() - Count Elements</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Returns the count of elements in the stream.</p>
+                                <div class="method-signature">long count()</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;String&gt; names = Arrays.<span class="java-method">asList</span>(<span class="java-string">"Alice"</span>, <span class="java-string">"Bob"</span>, <span class="java-string">"Charlie"</span>, <span class="java-string">"David"</span>);
+
+<span class="java-keyword">long</span> count = names.<span class="java-method">stream</span>().<span class="java-method">count</span>(); <span class="java-comment">// 4</span>
+
+<span class="java-comment">// Count with filter</span>
+<span class="java-keyword">long</span> longNames = names.<span class="java-method">stream</span>()
+    .<span class="java-method">filter</span>(n -> n.length() > <span class="java-number">4</span>)
+    .<span class="java-method">count</span>(); <span class="java-comment">// 2 (Alice, Charlie)</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- findFirst() / findAny() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>findFirst() / findAny()</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Returns first or any element of the stream.</p>
+                                <div class="method-signature">Optional&lt;T&gt; findFirst()<br>Optional&lt;T&gt; findAny()</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">4</span>, <span class="java-number">5</span>);
+
+<span class="java-comment">// Find first element</span>
+Optional&lt;Integer&gt; first = numbers.<span class="java-method">stream</span>().<span class="java-method">findFirst</span>(); <span class="java-comment">// 1</span>
+
+<span class="java-comment">// Find first matching</span>
+Optional&lt;Integer&gt; firstEven = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">filter</span>(n -> n % <span class="java-number">2</span> == <span class="java-number">0</span>)
+    .<span class="java-method">findFirst</span>(); <span class="java-comment">// 2</span>
+
+<span class="java-comment">// findAny() - better for parallel streams</span>
+Optional&lt;Integer&gt; any = numbers.<span class="java-method">parallelStream</span>()
+    .<span class="java-method">filter</span>(n -> n > <span class="java-number">2</span>)
+    .<span class="java-method">findAny</span>(); <span class="java-comment">// Could be 3, 4, or 5</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- anyMatch() / allMatch() / noneMatch() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>anyMatch() / allMatch() / noneMatch()</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Check if elements match a predicate.</p>
+                                <div class="method-signature">boolean anyMatch(Predicate&lt;? super T&gt; predicate)<br>boolean allMatch(Predicate&lt;? super T&gt; predicate)<br>boolean noneMatch(Predicate&lt;? super T&gt; predicate)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">4</span>, <span class="java-number">5</span>);
+
+<span class="java-comment">// Any even number?</span>
+<span class="java-keyword">boolean</span> hasEven = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">anyMatch</span>(n -> n % <span class="java-number">2</span> == <span class="java-number">0</span>); <span class="java-comment">// true</span>
+
+<span class="java-comment">// All positive?</span>
+<span class="java-keyword">boolean</span> allPositive = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">allMatch</span>(n -> n > <span class="java-number">0</span>); <span class="java-comment">// true</span>
+
+<span class="java-comment">// None negative?</span>
+<span class="java-keyword">boolean</span> noneNegative = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">noneMatch</span>(n -> n < <span class="java-number">0</span>); <span class="java-comment">// true</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- min() / max() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>min() / max()</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Returns minimum or maximum element.</p>
+                                <div class="method-signature">Optional&lt;T&gt; min(Comparator&lt;? super T&gt; comparator)<br>Optional&lt;T&gt; max(Comparator&lt;? super T&gt; comparator)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">3</span>, <span class="java-number">1</span>, <span class="java-number">4</span>, <span class="java-number">1</span>, <span class="java-number">5</span>);
+
+Optional&lt;Integer&gt; min = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">min</span>(Integer::compareTo); <span class="java-comment">// 1</span>
+
+Optional&lt;Integer&gt; max = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">max</span>(Integer::compareTo); <span class="java-comment">// 5</span>
+
+<span class="java-comment">// Find user with max age</span>
+Optional&lt;User&gt; oldest = users.<span class="java-method">stream</span>()
+    .<span class="java-method">max</span>(Comparator.comparing(User::getAge));</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- toArray() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>toArray() - Convert to Array</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Returns an array containing stream elements.</p>
+                                <div class="method-signature">Object[] toArray()<br>&lt;A&gt; A[] toArray(IntFunction&lt;A[]&gt; generator)</div>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;String&gt; list = Arrays.<span class="java-method">asList</span>(<span class="java-string">"a"</span>, <span class="java-string">"b"</span>, <span class="java-string">"c"</span>);
+
+<span class="java-comment">// To Object array</span>
+Object[] objArray = list.<span class="java-method">stream</span>().<span class="java-method">toArray</span>();
+
+<span class="java-comment">// To typed array</span>
+String[] strArray = list.<span class="java-method">stream</span>().<span class="java-method">toArray</span>(String[]::new);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Collectors Section -->
+            <section id="collectors" class="section">
+                <h2 class="section-title">Collectors Utility Class</h2>
+                <p class="info-box">The <code>Collectors</code> class provides reduction operations like grouping, partitioning, and summarizing.</p>
+
+                <div class="accordion">
+                    <!-- toList/toSet/toMap -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>toList() / toSet() / toMap()</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;String&gt; names = Arrays.<span class="java-method">asList</span>(<span class="java-string">"Alice"</span>, <span class="java-string">"Bob"</span>, <span class="java-string">"Alice"</span>);
+
+<span class="java-comment">// To List (allows duplicates)</span>
+List&lt;String&gt; list = names.<span class="java-method">stream</span>().<span class="java-method">collect</span>(Collectors.toList());
+
+<span class="java-comment">// To Set (removes duplicates)</span>
+Set&lt;String&gt; set = names.<span class="java-method">stream</span>().<span class="java-method">collect</span>(Collectors.toSet());
+
+<span class="java-comment">// To Map</span>
+Map&lt;String, Integer&gt; map = names.<span class="java-method">stream</span>()
+    .<span class="java-method">distinct</span>()
+    .<span class="java-method">collect</span>(Collectors.toMap(
+        name -> name,
+        String::length
+    )); <span class="java-comment">// {Alice=5, Bob=3}</span>
+
+<span class="java-comment">// Handle duplicate keys</span>
+Map&lt;Integer, String&gt; lengthMap = names.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.toMap(
+        String::length,
+        name -> name,
+        (existing, replacement) -> existing + <span class="java-string">","</span> + replacement
+    ));</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- groupingBy() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>groupingBy() - Group Elements</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Groups elements by a classifier function.</p>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;String&gt; words = Arrays.<span class="java-method">asList</span>(<span class="java-string">"apple"</span>, <span class="java-string">"banana"</span>, <span class="java-string">"ant"</span>, <span class="java-string">"bear"</span>);
+
+<span class="java-comment">// Group by first letter</span>
+Map&lt;Character, List&lt;String&gt;&gt; byLetter = words.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.groupingBy(s -> s.charAt(<span class="java-number">0</span>)));
+<span class="java-comment">// {a=[apple, ant], b=[banana, bear]}</span>
+
+<span class="java-comment">// Group by length</span>
+Map&lt;Integer, List&lt;String&gt;&gt; byLength = words.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.groupingBy(String::length));
+
+<span class="java-comment">// Group and count</span>
+Map&lt;Character, Long&gt; countByLetter = words.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.groupingBy(
+        s -> s.charAt(<span class="java-number">0</span>),
+        Collectors.counting()
+    )); <span class="java-comment">// {a=2, b=2}</span>
+
+<span class="java-comment">// Group by department, then get names</span>
+Map&lt;String, List&lt;String&gt;&gt; byDept = employees.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.groupingBy(
+        Employee::getDepartment,
+        Collectors.mapping(Employee::getName, Collectors.toList())
+    ));</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- partitioningBy() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>partitioningBy() - Split in Two</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Partitions elements into two groups based on a predicate.</p>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">4</span>, <span class="java-number">5</span>, <span class="java-number">6</span>);
+
+<span class="java-comment">// Partition by even/odd</span>
+Map&lt;Boolean, List&lt;Integer&gt;&gt; partition = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.partitioningBy(n -> n % <span class="java-number">2</span> == <span class="java-number">0</span>));
+<span class="java-comment">// {false=[1, 3, 5], true=[2, 4, 6]}</span>
+
+List&lt;Integer&gt; evens = partition.get(<span class="java-keyword">true</span>);
+List&lt;Integer&gt; odds = partition.get(<span class="java-keyword">false</span>);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- joining() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>joining() - Concatenate Strings</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;String&gt; words = Arrays.<span class="java-method">asList</span>(<span class="java-string">"Java"</span>, <span class="java-string">"is"</span>, <span class="java-string">"awesome"</span>);
+
+<span class="java-comment">// Simple join</span>
+String joined = words.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.joining()); <span class="java-comment">// "Javaisawesome"</span>
+
+<span class="java-comment">// Join with delimiter</span>
+String sentence = words.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.joining(<span class="java-string">" "</span>)); <span class="java-comment">// "Java is awesome"</span>
+
+<span class="java-comment">// Join with delimiter, prefix, suffix</span>
+String result = words.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.joining(<span class="java-string">", "</span>, <span class="java-string">"["</span>, <span class="java-string">"]"</span>)); <span class="java-comment">// "[Java, is, awesome]"</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- summarizing -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>summarizingInt/Long/Double()</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Get statistics (count, sum, min, max, average) in one pass.</p>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.<span class="java-method">asList</span>(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">4</span>, <span class="java-number">5</span>);
+
+IntSummaryStatistics stats = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.summarizingInt(Integer::intValue));
+
+System.out.println(<span class="java-string">"Count: "</span> + stats.getCount());     <span class="java-comment">// 5</span>
+System.out.println(<span class="java-string">"Sum: "</span> + stats.getSum());         <span class="java-comment">// 15</span>
+System.out.println(<span class="java-string">"Min: "</span> + stats.getMin());         <span class="java-comment">// 1</span>
+System.out.println(<span class="java-string">"Max: "</span> + stats.getMax());         <span class="java-comment">// 5</span>
+System.out.println(<span class="java-string">"Avg: "</span> + stats.getAverage());     <span class="java-comment">// 3.0</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- counting/averaging/summing -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>counting() / averaging() / summing()</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;User&gt; users = getUsers();
+
+<span class="java-comment">// Count</span>
+<span class="java-keyword">long</span> count = users.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.counting());
+
+<span class="java-comment">// Average age</span>
+<span class="java-keyword">double</span> avgAge = users.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.averagingInt(User::getAge));
+
+<span class="java-comment">// Sum of ages</span>
+<span class="java-keyword">int</span> totalAge = users.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.summingInt(User::getAge));
+
+<span class="java-comment">// Group by department and count</span>
+Map&lt;String, Long&gt; countByDept = users.<span class="java-method">stream</span>()
+    .<span class="java-method">collect</span>(Collectors.groupingBy(
+        User::getDepartment,
+        Collectors.counting()
+    ));</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Optional Section -->
+            <section id="optional" class="section">
+                <h2 class="section-title">Optional Class</h2>
+                <p class="info-box">Optional is a container that may or may not contain a non-null value. It helps avoid NullPointerException.</p>
+
+                <div class="accordion">
+                    <!-- Creating Optional -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Creating Optional Objects</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// Empty Optional</span>
+Optional&lt;String&gt; empty = Optional.<span class="java-method">empty</span>();
+
+<span class="java-comment">// Optional of non-null value (throws NPE if null)</span>
+Optional&lt;String&gt; opt = Optional.<span class="java-method">of</span>(<span class="java-string">"Hello"</span>);
+
+<span class="java-comment">// Optional of nullable value (safe)</span>
+String value = getValue(); <span class="java-comment">// may be null</span>
+Optional&lt;String&gt; optNullable = Optional.<span class="java-method">ofNullable</span>(value);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- isPresent() / isEmpty() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>isPresent() / isEmpty() / ifPresent()</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+Optional&lt;String&gt; opt = Optional.<span class="java-method">of</span>(<span class="java-string">"Hello"</span>);
+
+<span class="java-comment">// Check if value present</span>
+<span class="java-keyword">if</span> (opt.<span class="java-method">isPresent</span>()) {
+    System.out.println(opt.get());
+}
+
+<span class="java-comment">// Java 11+: Check if empty</span>
+<span class="java-keyword">if</span> (opt.<span class="java-method">isEmpty</span>()) {
+    System.out.println(<span class="java-string">"No value"</span>);
+}
+
+<span class="java-comment">// Execute action if present (preferred)</span>
+opt.<span class="java-method">ifPresent</span>(System.out::println);
+
+<span class="java-comment">// Java 9+: Execute different actions</span>
+opt.<span class="java-method">ifPresentOrElse</span>(
+    System.out::println,
+    () -> System.out.println(<span class="java-string">"Empty!"</span>)
+);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- get() / orElse() / orElseGet() / orElseThrow() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>get() / orElse() / orElseGet() / orElseThrow()</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+Optional&lt;String&gt; opt = findUser();
+
+<span class="java-comment">// get() - throws NoSuchElementException if empty (AVOID)</span>
+String value = opt.<span class="java-method">get</span>();
+
+<span class="java-comment">// orElse() - return default if empty</span>
+String name = opt.<span class="java-method">orElse</span>(<span class="java-string">"Unknown"</span>);
+
+<span class="java-comment">// orElseGet() - lazy evaluation of default</span>
+String name = opt.<span class="java-method">orElseGet</span>(() -> computeDefault());
+
+<span class="java-comment">// orElseThrow() - throw exception if empty</span>
+String name = opt.<span class="java-method">orElseThrow</span>(
+    () -> <span class="java-keyword">new</span> IllegalArgumentException(<span class="java-string">"Not found"</span>)
+);
+
+<span class="java-comment">// Java 10+: orElseThrow() without argument</span>
+String name = opt.<span class="java-method">orElseThrow</span>(); <span class="java-comment">// throws NoSuchElementException</span></code></pre>
+                                <div class="warning-box">⚠️ <strong>orElse vs orElseGet:</strong> Use <code>orElseGet()</code> when default value is expensive to compute. <code>orElse()</code> always evaluates the default.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- map() / flatMap() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>map() / flatMap() - Transform Value</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+Optional&lt;User&gt; userOpt = findUser(<span class="java-number">1</span>);
+
+<span class="java-comment">// map() - transform value if present</span>
+Optional&lt;String&gt; nameOpt = userOpt.<span class="java-method">map</span>(User::getName);
+
+<span class="java-comment">// Chained maps</span>
+Optional&lt;String&gt; upper = userOpt
+    .<span class="java-method">map</span>(User::getName)
+    .<span class="java-method">map</span>(String::toUpperCase);
+
+<span class="java-comment">// flatMap() - when function returns Optional</span>
+Optional&lt;Address&gt; address = userOpt
+    .<span class="java-method">flatMap</span>(User::getAddress); <span class="java-comment">// getAddress() returns Optional&lt;Address&gt;</span>
+
+<span class="java-comment">// Deep navigation</span>
+String city = userOpt
+    .<span class="java-method">flatMap</span>(User::getAddress)
+    .<span class="java-method">map</span>(Address::getCity)
+    .<span class="java-method">orElse</span>(<span class="java-string">"Unknown"</span>);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- filter() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>filter() - Conditional Value</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+Optional&lt;User&gt; userOpt = findUser(<span class="java-number">1</span>);
+
+<span class="java-comment">// Filter returns empty if predicate false</span>
+Optional&lt;User&gt; adult = userOpt
+    .<span class="java-method">filter</span>(u -> u.getAge() >= <span class="java-number">18</span>);
+
+<span class="java-comment">// Chained with map</span>
+String adultName = userOpt
+    .<span class="java-method">filter</span>(u -> u.getAge() >= <span class="java-number">18</span>)
+    .<span class="java-method">map</span>(User::getName)
+    .<span class="java-method">orElse</span>(<span class="java-string">"Not an adult"</span>);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- or() / stream() -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>or() / stream() - Java 9+</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// or() - return alternative Optional if empty</span>
+Optional&lt;String&gt; result = findInCache()
+    .<span class="java-method">or</span>(() -> findInDatabase())
+    .<span class="java-method">or</span>(() -> Optional.<span class="java-method">of</span>(<span class="java-string">"default"</span>));
+
+<span class="java-comment">// stream() - convert to Stream (0 or 1 element)</span>
+List&lt;Optional&lt;String&gt;&gt; optionals = getOptionals();
+List&lt;String&gt; values = optionals.<span class="java-method">stream</span>()
+    .<span class="java-method">flatMap</span>(Optional::stream)
+    .<span class="java-method">collect</span>(Collectors.toList());</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Parallel Streams Section -->
+            <section id="parallel-streams" class="section">
+                <h2 class="section-title">Parallel Streams</h2>
+                
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Creating and Using Parallel Streams</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = IntStream.rangeClosed(<span class="java-number">1</span>, <span class="java-number">1000000</span>)
+    .boxed().<span class="java-method">collect</span>(Collectors.toList());
+
+<span class="java-comment">// Create parallel stream</span>
+<span class="java-keyword">long</span> sum = numbers.<span class="java-method">parallelStream</span>()
+    .<span class="java-method">mapToLong</span>(Integer::longValue)
+    .<span class="java-method">sum</span>();
+
+<span class="java-comment">// Convert sequential to parallel</span>
+<span class="java-keyword">long</span> sum2 = numbers.<span class="java-method">stream</span>()
+    .<span class="java-method">parallel</span>()
+    .<span class="java-method">mapToLong</span>(Integer::longValue)
+    .<span class="java-method">sum</span>();
+
+<span class="java-comment">// Convert parallel to sequential</span>
+List&lt;Integer&gt; result = numbers.<span class="java-method">parallelStream</span>()
+    .<span class="java-method">filter</span>(n -> n % <span class="java-number">2</span> == <span class="java-number">0</span>)
+    .<span class="java-method">sequential</span>()
+    .<span class="java-method">collect</span>(Collectors.toList());</code></pre>
+                                <div class="warning-box">⚠️ <strong>When to use parallel streams:</strong>
+                                    <ul>
+                                        <li>Large datasets (10,000+ elements)</li>
+                                        <li>Expensive per-element operations</li>
+                                        <li>No shared mutable state</li>
+                                        <li>Operations are independent</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Primitive Streams Section -->
+            <section id="primitive-streams" class="section">
+                <h2 class="section-title">Primitive Streams</h2>
+                
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>IntStream, LongStream, DoubleStream</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Specialized streams for primitives with additional methods.</p>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// Create IntStream</span>
+IntStream range = IntStream.<span class="java-method">range</span>(<span class="java-number">1</span>, <span class="java-number">5</span>);        <span class="java-comment">// 1, 2, 3, 4</span>
+IntStream closed = IntStream.<span class="java-method">rangeClosed</span>(<span class="java-number">1</span>, <span class="java-number">5</span>); <span class="java-comment">// 1, 2, 3, 4, 5</span>
+
+<span class="java-comment">// Additional methods</span>
+<span class="java-keyword">int</span> sum = IntStream.rangeClosed(<span class="java-number">1</span>, <span class="java-number">100</span>).<span class="java-method">sum</span>();
+<span class="java-keyword">double</span> avg = IntStream.rangeClosed(<span class="java-number">1</span>, <span class="java-number">100</span>).<span class="java-method">average</span>().orElse(<span class="java-number">0</span>);
+<span class="java-keyword">int</span> max = IntStream.rangeClosed(<span class="java-number">1</span>, <span class="java-number">100</span>).<span class="java-method">max</span>().orElse(<span class="java-number">0</span>);
+<span class="java-keyword">int</span> min = IntStream.rangeClosed(<span class="java-number">1</span>, <span class="java-number">100</span>).<span class="java-method">min</span>().orElse(<span class="java-number">0</span>);
+
+<span class="java-comment">// Convert to boxed stream</span>
+List&lt;Integer&gt; list = IntStream.rangeClosed(<span class="java-number">1</span>, <span class="java-number">5</span>)
+    .<span class="java-method">boxed</span>()
+    .<span class="java-method">collect</span>(Collectors.toList());
+
+<span class="java-comment">// Convert object stream to primitive</span>
+<span class="java-keyword">int</span> totalLength = words.<span class="java-method">stream</span>()
+    .<span class="java-method">mapToInt</span>(String::length)
+    .<span class="java-method">sum</span>();</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Best Practices Section -->
+            <section id="best-practices" class="section">
+                <h2 class="section-title">Best Practices</h2>
+                
+                <div class="success-box">
+                    <h4>✅ Do's</h4>
+                    <ul>
+                        <li>Prefer method references over lambdas when possible</li>
+                        <li>Use primitive streams for numeric operations</li>
+                        <li>Keep lambda expressions short and readable</li>
+                        <li>Use <code>orElseGet()</code> for expensive defaults</li>
+                        <li>Use <code>flatMap</code> to avoid nested Optionals</li>
+                    </ul>
+                </div>
+
+                <div class="warning-box">
+                    <h4>❌ Don'ts</h4>
+                    <ul>
+                        <li>Don't modify external state in streams</li>
+                        <li>Don't use <code>Optional.get()</code> without checking</li>
+                        <li>Don't use parallel streams for small collections</li>
+                        <li>Don't return null - use Optional instead</li>
+                        <li>Don't use streams for simple iterations</li>
+                    </ul>
+                </div>
+
+                <pre><code><span class="code-header"><span class="code-language">Java - Common Patterns</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// ❌ BAD: Modifying external state</span>
+List&lt;String&gt; results = <span class="java-keyword">new</span> ArrayList&lt;&gt;();
+stream.forEach(s -> results.add(s.toUpperCase()));
+
+<span class="java-comment">// ✅ GOOD: Collect to new list</span>
+List&lt;String&gt; results = stream
+    .map(String::toUpperCase)
+    .collect(Collectors.toList());
+
+<span class="java-comment">// ❌ BAD: Using get() without check</span>
+String value = optional.get();
+
+<span class="java-comment">// ✅ GOOD: Use orElse or ifPresent</span>
+String value = optional.orElse(<span class="java-string">"default"</span>);
+optional.ifPresent(System.out::println);</code></pre>
+            </section>
+
+            <!-- Interview Questions Section -->
+            <section id="interview-questions" class="section">
+                <h2 class="section-title">Common Interview Questions</h2>
+
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Q1: Difference between map() and flatMap()?</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>map():</strong> Transforms each element to exactly one element.</p>
+                                <p><strong>flatMap():</strong> Transforms each element to zero or more elements and flattens the result.</p>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// map: List&lt;String&gt; -> List&lt;Stream&lt;Character&gt;&gt;</span>
+<span class="java-comment">// flatMap: List&lt;String&gt; -> Stream&lt;Character&gt;</span>
+
+List&lt;String&gt; words = Arrays.asList(<span class="java-string">"Hi"</span>, <span class="java-string">"Bye"</span>);
+
+<span class="java-comment">// Using flatMap to get all characters</span>
+List&lt;Character&gt; chars = words.stream()
+    .flatMap(s -> s.chars().mapToObj(c -> (char) c))
+    .collect(Collectors.toList()); <span class="java-comment">// [H, i, B, y, e]</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Q2: What is lazy evaluation in streams?</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p>Intermediate operations are not executed until a terminal operation is invoked. This allows optimization and short-circuiting.</p>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.asList(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">4</span>, <span class="java-number">5</span>);
+
+<span class="java-comment">// Nothing printed yet - lazy!</span>
+Stream&lt;Integer&gt; stream = numbers.stream()
+    .filter(n -> {
+        System.out.println(<span class="java-string">"filtering: "</span> + n);
+        <span class="java-keyword">return</span> n > <span class="java-number">2</span>;
+    });
+
+<span class="java-comment">// Now it executes</span>
+stream.findFirst(); <span class="java-comment">// Only processes until first match</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Q3: Find second highest number in a list</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.asList(<span class="java-number">5</span>, <span class="java-number">2</span>, <span class="java-number">9</span>, <span class="java-number">1</span>, <span class="java-number">7</span>, <span class="java-number">9</span>);
+
+Optional&lt;Integer&gt; secondHighest = numbers.stream()
+    .distinct()
+    .sorted(Comparator.reverseOrder())
+    .skip(<span class="java-number">1</span>)
+    .findFirst(); <span class="java-comment">// 7</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Q4: Count occurrences of each word</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+String text = <span class="java-string">"Java is great and Java is powerful"</span>;
+
+Map&lt;String, Long&gt; wordCount = Arrays.stream(text.split(<span class="java-string">" "</span>))
+    .collect(Collectors.groupingBy(
+        String::toLowerCase,
+        Collectors.counting()
+    ));
+<span class="java-comment">// {java=2, is=2, great=1, and=1, powerful=1}</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Q5: Find duplicate elements in a list</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;Integer&gt; numbers = Arrays.asList(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>, <span class="java-number">2</span>, <span class="java-number">4</span>, <span class="java-number">3</span>, <span class="java-number">5</span>);
+
+Set&lt;Integer&gt; seen = <span class="java-keyword">new</span> HashSet&lt;&gt;();
+Set&lt;Integer&gt; duplicates = numbers.stream()
+    .filter(n -> !seen.add(n))
+    .collect(Collectors.toSet()); <span class="java-comment">// [2, 3]</span>
+
+<span class="java-comment">// Alternative using groupingBy</span>
+Set&lt;Integer&gt; duplicates2 = numbers.stream()
+    .collect(Collectors.groupingBy(n -> n, Collectors.counting()))
+    .entrySet().stream()
+    .filter(e -> e.getValue() > <span class="java-number">1</span>)
+    .map(Map.Entry::getKey)
+    .collect(Collectors.toSet());</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Q6: Group employees by department and find max salary</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+Map&lt;String, Optional&lt;Employee&gt;&gt; highestPaid = employees.stream()
+    .collect(Collectors.groupingBy(
+        Employee::getDepartment,
+        Collectors.maxBy(Comparator.comparing(Employee::getSalary))
+    ));
+
+<span class="java-comment">// Get just the salaries</span>
+Map&lt;String, Double&gt; maxSalaries = employees.stream()
+    .collect(Collectors.groupingBy(
+        Employee::getDepartment,
+        Collectors.collectingAndThen(
+            Collectors.maxBy(Comparator.comparing(Employee::getSalary)),
+            opt -> opt.map(Employee::getSalary).orElse(<span class="java-number">0.0</span>)
+        )
+    ));</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Q7: Difference between findFirst() and findAny()?</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <p><strong>findFirst():</strong> Always returns the first element in encounter order.</p>
+                                <p><strong>findAny():</strong> Returns any element, optimized for parallel streams.</p>
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+<span class="java-comment">// Sequential - both return first</span>
+Stream.of(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>).findFirst(); <span class="java-comment">// 1</span>
+Stream.of(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>).findAny();   <span class="java-comment">// 1</span>
+
+<span class="java-comment">// Parallel - findAny may return any</span>
+Stream.of(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>).parallel().findFirst(); <span class="java-comment">// 1 (always)</span>
+Stream.of(<span class="java-number">1</span>, <span class="java-number">2</span>, <span class="java-number">3</span>).parallel().findAny();   <span class="java-comment">// 1, 2, or 3</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>Q8: Flatten a list of lists</h3>
+                            <div class="accordion-icon">+</div>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">
+                                <pre><code><span class="code-header"><span class="code-language">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></span>
+List&lt;List&lt;Integer&gt;&gt; nested = Arrays.asList(
+    Arrays.asList(<span class="java-number">1</span>, <span class="java-number">2</span>),
+    Arrays.asList(<span class="java-number">3</span>, <span class="java-number">4</span>),
+    Arrays.asList(<span class="java-number">5</span>, <span class="java-number">6</span>)
+);
+
+List&lt;Integer&gt; flat = nested.stream()
+    .flatMap(Collection::stream)
+    .collect(Collectors.toList()); <span class="java-comment">// [1, 2, 3, 4, 5, 6]</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-top" id="scrollTop" onclick="scrollToTop()">↑</button>
+
+    <script>
+        // Accordion functionality
+        function toggleAccordion(header) {
+            const item = header.parentElement;
+            item.classList.toggle('active');
+        }
+
+        // Sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const hamburger = document.querySelector('.hamburger');
+            sidebar.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        }
+
+        // Copy code functionality
+        function copyCode(btn) {
+            const pre = btn.closest('pre');
+            const code = pre.querySelector('code');
+            const text = code.innerText;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy', 2000);
+            });
+        }
+
+        // Scroll to top
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Show/hide scroll button
+        window.addEventListener('scroll', () => {
+            const scrollBtn = document.getElementById('scrollTop');
+            if (window.pageYOffset > 300) {
+                scrollBtn.classList.add('visible');
+            } else {
+                scrollBtn.classList.remove('visible');
+            }
+        });
+
+        // Active sidebar link
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.sidebar nav a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                if (pageYOffset >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
